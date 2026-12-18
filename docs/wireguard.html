@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WireGuard · VPS Практика</title><meta name="description" content="Как настроить туннель до своего VPS и получить профиль по SSH с уведомлением в Telegram.">
+<link rel="canonical" href="https://lionskiy.github.io/cloud-init-lab/wireguard.html">
+<link rel="stylesheet" href="style.css"><script defer src="copy.js"></script></head>
+<body><header><a class="logo" href="index.html"><i>›_</i> VPS Практика</a><nav><a aria-current="page" href="wireguard.html">WireGuard</a><a  href="desktop.html">Рабочий стол</a><a  href="payment.html">Оплата</a><a  href="testing.html">Тесты</a></nav></header>
+<main><article><a href="index.html">← Все сценарии</a><h1>Приватная сеть WireGuard для своего VPS</h1>
+<p>Один сервер и одно устройство. После импорта профиля адрес <code>10.77.0.1</code> ведёт к вашему серверу по шифрованному туннелю. Остальной интернет-трафик идёт как обычно. Это удобно, например, чтобы подключаться к личному сервису на сервере по внутреннему адресу. Самих приложений этот сценарий не устанавливает.</p>
+<blockquote>
+<p>Версия 0.1. Проверены формат cloud-init и обмен ключами в изолированной Ubuntu. На реальном VPS проверка ещё предстоит. Используйте отдельную пустую машину.</p>
+</blockquote><div class="between" id="install"><a download href="wireguard.yaml">Скачать wireguard.yaml ↓</a></div><script type="text/plain" id="yaml">#cloud-config
+write_files:
+  - path: /usr/local/sbin/lab-wireguard
+    owner: root:root
+    permissions: '0700'
+    content: |
+      #!/usr/bin/env bash
+      set -Eeuo pipefail
+      export DEBIAN_FRONTEND=noninteractive
+      [[ $(id -u) == 0 ]] || { echo 'Run as root' >&2; exit 1; }
+      . /etc/os-release
+      [[ $ID == ubuntu && $VERSION_ID == 24.04 && $(dpkg --print-architecture) == amd64 ]] ||
+        { echo 'Requires fresh Ubuntu 24.04 amd64' >&2; exit 1; }
+      exec 9>/run/cloud-lab.lock
+      flock -w 1200 9
+      export NEEDRESTART_MODE=a
+      aptget() { apt-get -o Acquire::Retries=4 -o DPkg::Lock::Timeout=300 "$@"; }
+      aptget -o APT::Update::Error-Mode=any update
+      aptget install -y --no-install-recommends wireguard-tools iproute2
+      install -d -m 700 /etc/wireguard
+      umask 077
+      cd /etc/wireguard
+      if [[ -f wg0.conf ]] && ! grep -Fxq '# cloud-lab-v1' wg0.conf; then
+        echo 'Existing unmanaged wg0.conf. Refusing to replace.' >&2
+        exit 1
+      fi
+      if [[ ! -f wg0.conf ]]; then
+        private=$(wg genkey)
+        cat > wg0.conf.new <<CFG
+      # cloud-lab-v1
+      [Interface]
+      Address = 10.77.0.1/24
+      ListenPort = 51820
+      PrivateKey = $private
+      CFG
+        mv wg0.conf.new wg0.conf
+        unset private
+      fi
+      systemctl enable --now wg-quick@wg0
+      [[ $(wg show wg0 listen-port) == 51820 ]]
+      ip -4 addr show dev wg0 | grep -q '10.77.0.1/24'
+      install -m 700 /dev/stdin /usr/local/sbin/lab-profile <<'TOOL'
+      #!/usr/bin/env bash
+      set -euo pipefail
+      umask 077
+      cd /etc/wireguard
+      exec 8>/run/cloud-lab-profile.lock
+      flock -w 15 8
+      address=$(python3 -c 'from ipaddress import IPv4Address;import sys;print(IPv4Address(sys.argv[1]))' "$1")
+      server=$(wg show wg0 public-key)
+      if [[ ! -f lab-client.key ]]; then
+        wg genkey > lab-client.new
+        mv lab-client.new lab-client.key
+      fi
+      peer=$(wg pubkey < lab-client.key)
+      if ! grep -Fqx "PublicKey = $peer" wg0.conf; then
+        if grep -Fq '[Peer]' wg0.conf; then
+          echo 'Unexpected peer. Refusing to change an existing tunnel.' >&2
+          exit 1
+        fi
+        cp wg0.conf wg0.pending
+        printf '\n[Peer]\nPublicKey = %s\nAllowedIPs = 10.77.0.2/32\n' "$peer" >> wg0.pending
+        mv wg0.pending wg0.conf
+      fi
+      wg set wg0 peer "$peer" allowed-ips 10.77.0.2/32
+      cat <<CFG
+      [Interface]
+      Address = 10.77.0.2/32
+      PrivateKey = $(cat lab-client.key)
+
+      [Peer]
+      PublicKey = $server
+      Endpoint = $address:51820
+      AllowedIPs = 10.77.0.1/32
+      PersistentKeepalive = 25
+      CFG
+      TOOL
+      echo 'WireGuard service ready. Obtain the profile over SSH.'
+
+runcmd:
+  - [bash, /usr/local/sbin/lab-wireguard]
+</script><details><summary>Посмотреть весь сценарий</summary><pre><code>#cloud-config
+write_files:
+  - path: /usr/local/sbin/lab-wireguard
+    owner: root:root
+    permissions: '0700'
+    content: |
+      #!/usr/bin/env bash
+      set -Eeuo pipefail
+      export DEBIAN_FRONTEND=noninteractive
+      [[ $(id -u) == 0 ]] || { echo 'Run as root' &gt;&amp;2; exit 1; }
+      . /etc/os-release
+      [[ $ID == ubuntu &amp;&amp; $VERSION_ID == 24.04 &amp;&amp; $(dpkg --print-architecture) == amd64 ]] ||
+        { echo 'Requires fresh Ubuntu 24.04 amd64' &gt;&amp;2; exit 1; }
+      exec 9&gt;/run/cloud-lab.lock
+      flock -w 1200 9
+      export NEEDRESTART_MODE=a
+      aptget() { apt-get -o Acquire::Retries=4 -o DPkg::Lock::Timeout=300 "$@"; }
+      aptget -o APT::Update::Error-Mode=any update
+      aptget install -y --no-install-recommends wireguard-tools iproute2
+      install -d -m 700 /etc/wireguard
+      umask 077
+      cd /etc/wireguard
+      if [[ -f wg0.conf ]] &amp;&amp; ! grep -Fxq '# cloud-lab-v1' wg0.conf; then
+        echo 'Existing unmanaged wg0.conf. Refusing to replace.' &gt;&amp;2
+        exit 1
+      fi
+      if [[ ! -f wg0.conf ]]; then
+        private=$(wg genkey)
+        cat &gt; wg0.conf.new &lt;&lt;CFG
+      # cloud-lab-v1
+      [Interface]
+      Address = 10.77.0.1/24
+      ListenPort = 51820
+      PrivateKey = $private
+      CFG
+        mv wg0.conf.new wg0.conf
+        unset private
+      fi
+      systemctl enable --now wg-quick@wg0
+      [[ $(wg show wg0 listen-port) == 51820 ]]
+      ip -4 addr show dev wg0 | grep -q '10.77.0.1/24'
+      install -m 700 /dev/stdin /usr/local/sbin/lab-profile &lt;&lt;'TOOL'
+      #!/usr/bin/env bash
+      set -euo pipefail
+      umask 077
+      cd /etc/wireguard
+      exec 8&gt;/run/cloud-lab-profile.lock
+      flock -w 15 8
+      address=$(python3 -c 'from ipaddress import IPv4Address;import sys;print(IPv4Address(sys.argv[1]))' "$1")
+      server=$(wg show wg0 public-key)
+      if [[ ! -f lab-client.key ]]; then
+        wg genkey &gt; lab-client.new
+        mv lab-client.new lab-client.key
+      fi
+      peer=$(wg pubkey &lt; lab-client.key)
+      if ! grep -Fqx "PublicKey = $peer" wg0.conf; then
+        if grep -Fq '[Peer]' wg0.conf; then
+          echo 'Unexpected peer. Refusing to change an existing tunnel.' &gt;&amp;2
+          exit 1
+        fi
+        cp wg0.conf wg0.pending
+        printf '\n[Peer]\nPublicKey = %s\nAllowedIPs = 10.77.0.2/32\n' "$peer" &gt;&gt; wg0.pending
+        mv wg0.pending wg0.conf
+      fi
+      wg set wg0 peer "$peer" allowed-ips 10.77.0.2/32
+      cat &lt;&lt;CFG
+      [Interface]
+      Address = 10.77.0.2/32
+      PrivateKey = $(cat lab-client.key)
+
+      [Peer]
+      PublicKey = $server
+      Endpoint = $address:51820
+      AllowedIPs = 10.77.0.1/32
+      PersistentKeepalive = 25
+      CFG
+      TOOL
+      echo 'WireGuard service ready. Obtain the profile over SSH.'
+
+runcmd:
+  - [bash, /usr/local/sbin/lab-wireguard]
+</code></pre></details>
+<p><strong><a href="wireguard.yaml">Скачать cloud-init</a></strong> · <a download href="receive.py">Получить скрипт для компьютера</a> · <a href="https://www.wireguard.com/install/">Клиенты WireGuard</a></p>
+<h2>01. Подготовить SSH</h2>
+<p>На компьютере с macOS или Linux проверьте, есть ли у вас пара SSH-ключей. Для отдельного ключа выполните команду ниже. Не перезаписывайте существующие ключи. Задайте парольную фразу.</p>
+<pre><code class="language-bash">ssh-keygen -t ed25519 -f ~/.ssh/lab_vps
+cat ~/.ssh/lab_vps.pub
+</code></pre>
+<p>В панель добавляется только строка из файла с окончанием <code>.pub</code>. Приватный ключ остаётся на устройстве. Все команды ниже предполагают этот путь к ключу и вход как root. Если образ использует ubuntu с правом sudo без пароля, замените имя и передайте получателю параметр <code>--user ubuntu</code>.</p>
+<h2>02. Создать сервер</h2>
+<ol>
+<li>В панели Timeweb Cloud выберите «Облачные серверы» → «Создать». Возьмите чистую Ubuntu 24.04 LTS x86-64 с публичным IPv4 и поддержкой WireGuard в ядре. Для пробы я бы начал с 1 vCPU и 1 ГБ RAM. Проверьте стоимость и порядок прекращения аренды до подтверждения.</li>
+<li>Укажите свой <a href="https://timeweb.cloud/docs/cloud-servers/manage-servers/ssh-keys">открытый SSH-ключ</a>. Разрешите входящий TCP 22 с вашего адреса и UDP 51820 для устройства. Проверьте и облачный, и системный файрвол. Не отключайте их целиком.</li>
+<li>Откройте <a href="https://timeweb.cloud/docs/cloud-servers/manage-servers/cloud-init">сценарии cloud-init</a>. Загрузите файл целиком с первой строкой <code>#cloud-config</code> без кавычек, Markdown и дополнительных отступов. Скрипт выполняется от root. Просмотрите его перед установкой.</li>
+<li>Создайте машину. Сохраните публичный IPv4. В примерах <code>192.0.2.10</code> — учебный адрес, замените его. Профиль рассчитан на свободную сеть <code>10.77.0.0/24</code>. При пересечении с вашей сетью сначала измените адреса в исходниках и тестах.</li>
+</ol>
+<h2>03. Забрать профиль</h2>
+<p>Скачайте <code>receive.py</code> из проекта и откройте терминал в папке с ним. Нужны Python 3.10+ и OpenSSH. При первом подключении сверьте отпечаток ключа хоста с выводом <code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code> в консоли облака.</p>
+<pre><code class="language-bash">python3 receive.py 192.0.2.10 --key ~/.ssh/lab_vps
+</code></pre>
+<p>Скрипт ждёт завершения cloud-init, получает профиль по SSH и сохраняет <code>lab.conf</code> с правами 600. Если SSH ещё не запустился, повторите позднее. Файл содержит закрытый ключ. Не загружайте его в Git или чужие QR-генераторы. Повторный запуск в чистой папке вернёт профиль того же клиента. Не используйте его одновременно на разных устройствах.</p>
+<h2>04. Получить сообщение в Telegram</h2>
+<p>Этот вариант заменяет команду из предыдущего шага. Создайте своего бота через <a href="https://t.me/BotFather">BotFather</a>, откройте личный чат и отправьте <code>/start</code>. <a href="https://core.telegram.org/bots">Бот не может первым начать диалог</a>. Подставьте числовой ID личного чата вместо 123456789.</p>
+<pre><code class="language-bash">python3 receive.py 192.0.2.10 --key ~/.ssh/lab_vps --chat 123456789
+</code></pre>
+<p>После сохранения файла локальный помощник попросит токен без отображения ввода. Telegram получит только сообщение о готовности и ссылку на официальный клиент. Один ID не даёт права отправить сообщение. Токен не записывается в YAML, историю команд и на VPS. Если сообщения нет, но файл уже сохранён, повторять установку не нужно.</p>
+<h2>05. Подключить устройство</h2>
+<p>В официальном клиенте WireGuard выберите импорт туннеля из файла и укажите <code>lab.conf</code>. Для телефона перенесите файл через защищённый локальный обмен. Включите туннель. Затем проверьте на компьютере с активным профилем:</p>
+<pre><code class="language-bash">ping -c 3 10.77.0.1
+ssh -i ~/.ssh/lab_vps root@192.0.2.10 &#39;wg show wg0&#39;
+</code></pre>
+<p>В выводе ищите свежий <code>latest handshake</code> и ненулевые счётчики передачи. Если ICMP запрещён, ориентируйтесь на рукопожатие и доступность нужного приложения. Открытый ранее публичный SSH сам по себе не закрывается.</p>
+<h2>Если что-то пошло не так</h2>
+<ul>
+<li><strong>Нет SSH.</strong> Проверьте имя пользователя, IP, ключ и доступ с вашей сети. Используйте консоль провайдера.</li>
+<li><strong>Нет профиля.</strong> Проверьте <code>cloud-init status --long</code>, <code>journalctl -u wg-quick@wg0</code> и <code>/var/log/cloud-init-output.log</code> на VPS. Учитывайте, что cloud-init с ошибкой вернёт ненулевой статус. Не переустанавливайте систему с данными.</li>
+<li><strong>Нет рукопожатия.</strong> Проверьте UDP 51820, внешнюю сеть, адрес Endpoint, <code>systemctl status wg-quick@wg0</code> и конфликт адресов.</li>
+<li><strong>Потерян ключ.</strong> На выделенной для опыта машине остановите интерфейс командой <code>systemctl disable --now wg-quick@wg0</code> через публичный SSH. Выдайте новую пару ключей до повторного включения. Удаление приложения на телефоне не отзывает доступ.</li>
+</ul>
+<p><a href="https://www.wireguard.com/quickstart/">Как устроены ключи WireGuard</a> · <a href="testing.html">Тесты и ограничения</a></p>
+</article></main>
+<footer><span>Версия 0.1 · 18 декабря 2026</span><a href="https://github.com/lionskiy/cloud-init-lab">Исходники на GitHub ↗</a></footer></body></html>

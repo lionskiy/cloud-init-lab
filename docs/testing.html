@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тесты · VPS Практика</title><meta name="description" content="Проверки cloud-init и протокол первого запуска на отдельном сервере.">
+<link rel="canonical" href="https://lionskiy.github.io/cloud-init-lab/testing.html">
+<link rel="stylesheet" href="style.css"><script defer src="copy.js"></script></head>
+<body><header><a class="logo" href="index.html"><i>›_</i> VPS Практика</a><nav><a  href="wireguard.html">WireGuard</a><a  href="desktop.html">Рабочий стол</a><a  href="payment.html">Оплата</a><a aria-current="page" href="testing.html">Тесты</a></nav></header>
+<main><article><a href="index.html">← Все сценарии</a><h1>Что проверено в версии 0.1</h1>
+<p>Контрольная дата — 18 декабря 2026 года. Эта версия рассчитана на Ubuntu 24.04 LTS amd64 и отдельные новые машины.</p>
+<table>
+<thead>
+<tr>
+<th>Проверка</th>
+<th>Статус</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Два YAML через cloud-init schema 26.2</td>
+<td>Пройдена</td>
+</tr>
+<tr>
+<td>Запуск WireGuard и обмен ключами двух интерфейсов в изолированной сети</td>
+<td>Пройдена</td>
+</tr>
+<tr>
+<td>Повторный запуск, неизменность профиля и отсутствие второго peer</td>
+<td>Пройдена</td>
+</tr>
+<tr>
+<td>XRDP слушает только 127.0.0.1:3389</td>
+<td>Пройдена</td>
+</tr>
+<tr>
+<td>Формат SSH-ответа, отказ при дополнительных командах в профиле, уведомление без ключа</td>
+<td>Пройдена на тестовых данных</td>
+</tr>
+<tr>
+<td>Установка Firefox, VS Code и расширения Anthropic</td>
+<td>Пройдена в отдельном контейнере Ubuntu. Расширение 2.1.352 установлено без авторизации</td>
+</tr>
+<tr>
+<td>Загрузка чистого VPS, сетевой экран облака, повторный вход после перезагрузки</td>
+<td>Предстоит</td>
+</tr>
+<tr>
+<td>Физическое устройство, Telegram Bot API, вход в XFCE и авторизация Claude</td>
+<td>Предстоит</td>
+</tr>
+</tbody></table>
+<p>В контейнере пакеты устанавливаются при сборке, systemd заменён тестовой функцией. WireGuard и XRDP запускаются по-настоящему. Рукопожатие двух интерфейсов в одном сетевом пространстве не проверяет доступность UDP от провайдера.</p>
+<h2>Воспроизвести проверки</h2>
+<p>В корне репозитория выполните:</p>
+<pre><code class="language-bash">python3 build.py
+python3 -m unittest discover -s tests -v
+git diff --exit-code -- docs/wireguard.yaml docs/desktop.yaml
+docker build -t cloud-lab-test tests
+docker run --rm --network none --cap-add NET_ADMIN -v &quot;$PWD:/project:ro&quot; cloud-lab-test bash /project/tests/container.sh
+docker run --rm -v &quot;$PWD:/project:ro&quot; cloud-lab-test bash /project/tests/apps.sh
+</code></pre>
+<p>Первая проверка Docker требует ядро с поддержкой WireGuard. Вторая скачивает пакеты из Ubuntu, Microsoft, Mozilla и расширение Anthropic. Не используйте контейнер с сетью хоста.</p>
+<h2>Протокол проверки на VPS</h2>
+<ol>
+<li>Записать хеш коммита, образ, ресурсы и регион. Загрузить один YAML на одну новую машину. Не публиковать адрес, ключи, файлы профиля и полные журналы.</li>
+<li>Проверить <code>cloud-init status --long</code>, коды возврата и время установки. Убедиться, что исходный SSH-доступ сохранён.</li>
+<li>На первой машине получить профиль, проверить доступ с телефона через мобильную сеть, уведомление собственного бота, повторную выдачу и сохранение доступа после перезагрузки.</li>
+<li>На второй машине проверить закрытый снаружи 3389, вход через SSH-туннель, Xorg, Firefox, открытие папки в VS Code и вход с собственной разрешённой подпиской. Повторить после перезагрузки.</li>
+<li>Зафиксировать результаты и проблемы по каждой машине отдельно. Прежде чем освобождать сервер, сохранить нужные файлы и проверить платные IP, снимки и диски.</li>
+</ol>
+<p><a href="https://timeweb.cloud/docs/cloud-servers/manage-servers/delete-server">Удаление сервера и оплата сохранённого IPv4</a></p>
+</article></main>
+<footer><span>Версия 0.1 · 18 декабря 2026</span><a href="https://github.com/lionskiy/cloud-init-lab">Исходники на GitHub ↗</a></footer></body></html>

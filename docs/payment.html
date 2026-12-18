@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Оплата · VPS Практика</title><meta name="description" content="Аккаунт Claude, требования к номеру, сравнение способов оплаты и бюджет рабочего места.">
+<link rel="canonical" href="https://lionskiy.github.io/cloud-init-lab/payment.html">
+<link rel="stylesheet" href="style.css"><script defer src="copy.js"></script></head>
+<body><header><a class="logo" href="index.html"><i>›_</i> VPS Практика</a><nav><a  href="wireguard.html">WireGuard</a><a  href="desktop.html">Рабочий стол</a><a aria-current="page" href="payment.html">Оплата</a><a  href="testing.html">Тесты</a></nav></header>
+<main><article><a href="index.html">← Все сценарии</a><h1>Claude Code. Номер, аккаунт и оплата до аренды сервера</h1>
+<p>Мои расходы на весь комплект составили около $150, в том числе $20 за подписку. На сервере работали и другие мои проекты. Разделите разовые затраты на выпуск карты, подписку, обслуживание номера и аренду машины. Иначе сложно понять, за что вы платите каждый месяц.</p>
+<p>Условия проверены 18 декабря 2026 года. Перед оплатой сверьте их с экраном оформления. Ни один из перечисленных вариантов не гарантирует одобрения транзакции.</p>
+<h2>01. Проверить доступность</h2>
+<p>Откройте <a href="https://www.anthropic.com/legal/supported-regions">список поддерживаемых регионов Anthropic</a>. Сингапур в списке есть, России на дату проверки нет. <a href="https://support.claude.com/en/articles/8287232-verify-your-phone-number">По правилам Claude</a> для создания и использования аккаунта требуется фактически находиться в поддерживаемом регионе. Страна выпуска карты, адрес сервера и вход через Google не заменяют этого условия. Если условия не выполнены, не тратьте деньги на карту и VPS ради Claude.</p>
+<h2>02. Подготовить номер с доступом к SMS</h2>
+<p>Используйте обычный мобильный номер, оформленный на вас в поддерживаемом регионе. Уточните у оператора сроки действия, входящие SMS в роуминге, перевыпуск и порядок сохранения номера при длительном отсутствии. Например, у Singtel есть отдельные варианты регистрации <a href="https://www.singtel.com/personal/products-services/mobile/prepaid-plans/hi-sim-cards-passport-registration">по паспорту</a> и <a href="https://www.singtel.com/personal/products-services/mobile/prepaid-plans/hi-sim-cards-id-registration">по местному документу</a>. Для долгого использования сначала уточните ограничения конкретного тарифа и документов.</p>
+<p>Туристическая eSIM только для интернета не принимает SMS. Claude также исключает VoIP, Google Voice и номера из приложений. Одноразовый номер не гарантирует повторный доступ. Никому не передавайте проверочные коды.</p>
+<h2>03. Войти в аккаунт</h2>
+<ol>
+<li>Откройте <a href="https://claude.ai/">Claude</a> и выберите вход через электронную почту или Google. Новая учётная запись Google для Claude не обязательна.</li>
+<li>Если нужна отдельная рабочая почта, <a href="https://support.google.com/accounts/answer/27441?hl=ru">создайте Google-аккаунт</a> с достоверными сведениями и добавьте способы восстановления. Не полагайтесь на IP как гарантию назначения страны.</li>
+<li>Подтвердите адрес, затем собственный мобильный номер и убедитесь, что вход работает. Перед оплатой проверьте, что открыли нужную учётную запись.</li>
+<li>В профиле проверьте вариант перехода на Pro, цену в вашей валюте и применимые налоги. <a href="https://support.claude.com/en/articles/8325606-what-is-the-pro-plan">Pro включает Claude Code</a>. Покупать отдельные кредиты API для входа с этим планом не требуется.</li>
+</ol>
+<h2>04. Сравнить способы оплаты</h2>
+<table>
+<thead>
+<tr>
+<th>Вариант</th>
+<th>Что проверить</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Собственная карта</td>
+<td>Поддержку регулярных международных платежей, страну выпуска и корректный адрес плательщика</td>
+</tr>
+<tr>
+<td><a href="https://kb.platipomiru.com/nachalo-raboty/usloviya-kart.html">Плати по всему миру</a></td>
+<td>Для тарифа «Для подписок» указаны 2 990 ₽ за выпуск, $0,25 за успешную операцию и $0,50 за отказ. Сингапур прямо указан для пластиковой карты. Эмитента конкретной виртуальной карты уточните до оплаты</td>
+</tr>
+<tr>
+<td><a href="https://payment.mts.ru/tools/kartu-zarubezhnogo-banka">МТС</a></td>
+<td><a href="https://media.mts.ru/technologies/213206-oformite-sebe-zarubezhnuyu-kartu-v-mts">Оформление через партнёра</a>, условия получения, выпуск, пополнение и ограничения банка</td>
+</tr>
+<tr>
+<td><a href="https://www.dbs.com.sg/personal/support/bank-account-opening-documents-required.html">DBS Singapore</a></td>
+<td>Вариант для тех, кто соответствует требованиям банка. Проверьте перечень документов, статус проживания и подтверждение адреса</td>
+</tr>
+<tr>
+<td><a href="https://www.ocbc.com/personal-banking/digital-banking/sg-bank-account">OCBC Singapore</a></td>
+<td>У дистанционной процедуры есть ограничения по документам и гражданству. Проверьте применимость именно к вам</td>
+</tr>
+</tbody></table>
+<h2>05. Если выбрали «Плати по всему миру»</h2>
+<p>Я участвую в реферальной программе. <a rel="sponsored nofollow" href="https://platipomiru.com/?code=L3MEWR9J">Моя ссылка на сервис</a> партнёрская. За первую активированную карту нового пользователя я могу получить бонус. <a href="https://kb.platipomiru.com/akkaunt/referalnaya-programma.html">Условия программы</a>.</p>
+<ol>
+<li>Сверьте адрес с <a href="https://kb.platipomiru.com/nachalo-raboty/kak-vypustit-kartu.html">официальной инструкцией</a>. Оформление доступно в веб-версии и в мини-приложении @platipomiru_bot. Если вы уже клиент, используйте свою привязанную почту.</li>
+<li>Сравните тарифы. До выпуска уточните у поддержки оплату нужного продавца, разрешённые страны, валюту, рекуррентные списания, подтверждение 3-D Secure и возвраты.</li>
+<li>Если всё подходит, проверьте сумму выпуска, выберите банк для СБП и проверьте получателя в банковском приложении. После выпуска проверьте реквизиты в личном кабинете. Плата за выпуск и доступный баланс карты учитываются отдельно.</li>
+<li>В самом Claude откройте <a href="https://support.claude.com/en/articles/8325609-how-do-i-sign-up-for-the-pro-plan">оформление Pro</a>. Укажите действительные данные плательщика и адрес, который подтверждает эмитент. Проверьте сумму, автопродление и дату следующего списания.</li>
+<li>Если операция отклонена, остановитесь. Проверьте <a href="https://support.claude.com/en/articles/9402418-why-was-my-card-declined">причины отказа</a> и запросите объяснение у эмитента. Повторные попытки могут стоить денег.</li>
+</ol>
+<p><a href="desktop.html">Перейти к настройке VS Code и рабочего стола</a></p>
+</article></main>
+<footer><span>Версия 0.1 · 18 декабря 2026</span><a href="https://github.com/lionskiy/cloud-init-lab">Исходники на GitHub ↗</a></footer></body></html>

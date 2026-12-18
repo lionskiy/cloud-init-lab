@@ -1,0 +1,9 @@
+*.conf
+*.key
+*.pem
+.env*
+*.log
+*.rdp
+__pycache__/
+node_modules/
+.DS_Store
