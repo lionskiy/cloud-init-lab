@@ -1,35 +1,37 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Один VS Code на двух компьютерах — удалённый рабочий стол с Claude Code · VPS Практика</title><meta name="description" content="Как настроить на VPS рабочий стол с VS Code, Firefox и Claude Code и открывать один проект с разных компьютеров. Файл установки и пошаговое подключение.">
+<title>Claude на удалённом сервере и свой доступ к зарубежным сервисам через Xray · VPS Практика</title><meta name="description" content="Что делать, если Claude не открывается, как проверить регион, номер и оплату и настроить личный доступ к Claude на своём сервере.">
 <link rel="canonical" href="https://lionskiy.github.io/cloud-init-lab/">
-<link rel="stylesheet" href="style.css?v=2"><script defer src="copy.js?v=2"></script></head>
-<body><header><a class="logo" href="index.html"><i aria-hidden="true">›_</i> VPS Практика</a><nav><a  href="desktop.html">Рабочий стол</a><a  href="payment.html">Расходы и аккаунт</a><a  href="wireguard.html">Доступ к серверу</a><a  href="testing.html">Проверки</a><a href="index.html#happ">Happ</a></nav></header>
-<main><section class="hero">
+<link rel="stylesheet" href="style.css?v=3"><script defer src="copy.js?v=2"></script></head>
+<body><header><a class="logo" href="index.html"><i aria-hidden="true">›_</i> VPS Практика</a><nav><a  href="xray.html">Xray и Happ</a><a  href="desktop.html">Настройка Claude</a><a  href="payment.html">Расходы и аккаунт</a><a  href="testing.html">Проверки</a><a href="index.html#help">Claude не открывается?</a></nav></header>
+<main><section class="intro">
+  <div class="kicker">Из личного опыта</div>
+  <h1>Claude на своём сервере и личный доступ к зарубежным сервисам</h1>
+  <p>Как я настроил Claude Code в Сингапуре и подключил телефон к своим серверам через Xray и Happ.</p>
+</section>
+<section class="routes" aria-label="Два варианта подключения">
   <div>
-    <div class="kicker">Удалённая разработка</div>
-    <h1>Один VS Code <br>на двух компьютерах</h1>
-    <p>Начните писать код дома, сохраните файл и продолжите с ноутбука. VS Code, расширение Claude Code и сам проект останутся на сервере. Переносить файлы между компьютерами не придётся.</p>
-    <div class="actions"><a class="cta" href="desktop.html">Настроить рабочий стол <span aria-hidden="true">→</span></a><a href="payment.html">Расходы и доступ к Claude</a></div>
+    <div class="kicker">Claude · Claude Code</div>
+    <h2>Открыть Claude на удалённом компьютере</h2>
+    <p>Вы подключаетесь к своему серверу и входите в Claude через браузер на нём. Там же запускаете Claude Code. Сетевые настройки телефона и ноутбука остаются прежними.</p>
+    <a class="cta" href="desktop.html">Как я настроил Claude <span aria-hidden="true">→</span></a>
+    <a href="payment.html">Аккаунт, карта и мои расходы</a>
   </div>
-  <img src="desk.svg" alt="Домашний компьютер и ноутбук открывают один проект на удалённом сервере" width="510" height="360">
+  <div>
+    <div class="kicker">Xray · Happ</div>
+    <h2>Свой доступ к зарубежным сервисам с телефона</h2>
+    <p>Вы открываете привычные приложения на телефоне. Happ направляет их трафик через ваш сервер с Xray. В одной подписке можно держать основной и запасной профили.</p>
+    <a class="cta" href="xray.html">Как устроен мой Xray <span aria-hidden="true">→</span></a>
+    <span>Автоматическая выдача ссылки ещё в разработке</span>
+  </div>
 </section>
-<p class="notice"><b>Перед арендой</b> Нужен чистый сервер с Ubuntu 24.04 и доступ по SSH. Пока тестировал только в контейнере. <a href="testing.html">Что уже проверено</a></p>
-<section class="steps">
-  <h2>Как это работает</h2>
-  <ol>
-    <li><h3>Добавьте файл при аренде</h3><p>Скопируйте установщик из инструкции в поле cloud-init при создании сервера. При первом запуске он установит рабочий стол, Firefox и VS Code с расширением Claude Code.</p></li>
-    <li><h3>Откройте рабочий стол</h3><p>Задайте пароль и подключитесь через SSH и приложение для удалённого рабочего стола. Для Claude нужен свой аккаунт. Можно работать и без него.</p></li>
-    <li><h3>Продолжите с ноутбука</h3><p>Сохраните файл на сервере. На втором компьютере подключитесь к тому же серверу, войдите под тем же именем и откройте папку проекта.</p></li>
-  </ol>
-</section>
-<section class="faq" id="network">
-  <h2>Когда нужен другой вариант</h2>
-  <details><summary>Мне нужно только редактировать файлы на сервере</summary>
-  <p>Если VS Code уже стоит на компьютере, попробуйте <a href="https://code.visualstudio.com/docs/remote/ssh">Remote – SSH</a>. Так вы откроете папку с сервера в местном редакторе. Устанавливать графический рабочий стол на сервер не потребуется.</p></details>
-  <details><summary>Хочу открыть личную панель только со своего устройства</summary>
-  <p>В <a href="wireguard.html">инструкции по WireGuard</a> вы соедините устройство с отдельным сервером. Чтобы закрыть панель от внешнего доступа, её нужно отдельно настроить на внутренний адрес. Остальной интернет-трафик пойдёт как обычно.</p></details>
-  <details id="happ"><summary>Мне нужен VPN для всего телефона и ключ для Happ</summary>
-  <p>Выдачу ключа через Telegram ещё тестирую. Бот пока не запущен. Файл WireGuard на этом сайте даёт доступ только к серверу. Если вам нужен именно Happ, пока не арендуйте сервер по этим инструкциям.</p></details>
+<p class="notice"><b>Можно ли гарантировать Claude без блокировок?</b> Нет. Даже со своим сервером вы зависите от правил сервиса. <a href="https://support.claude.com/en/articles/8287232-verify-your-phone-number">Anthropic требует</a> находиться в поддерживаемом регионе. Проверьте это до аренды.</p>
+<section class="help" id="help">
+<h2>Claude не открывается?</h2>
+<details name="reason"><summary>Сайт не загружается</summary><p>Проверьте <a href="https://status.claude.com/">статус Claude</a>. Если сбой на стороне сервиса, новый сервер не поможет. Попробуйте другой браузер без расширений и проверьте, где именно открывается ссылка входа.</p></details>
+<details name="reason"><summary>Регион не поддерживается</summary><p>Сверьте своё местоположение со <a href="https://www.anthropic.com/legal/supported-regions">списком Anthropic</a>. Если вы вне поддерживаемой страны, не покупайте сервер или карту ради Claude. Если регион поддерживается, обратитесь в <a href="https://support.claude.com/">поддержку</a>.</p></details>
+<details name="reason"><summary>Не приходит SMS</summary><p>Проверьте код страны и приём SMS у оператора. <a href="payment.html#phone">Какой номер подойдёт</a></p></details>
+<details name="reason"><summary>Не проходит оплата подписки</summary><p>Уточните причину отказа у банка, проверьте платёжный адрес и возможность регулярных списаний. <a href="payment.html#cards">Сравнить способы оплаты</a></p></details>
 </section>
 </main>
 <footer><span>Версия 0.1 · 18 декабря 2026</span><a href="https://github.com/lionskiy/cloud-init-lab">Исходники на GitHub ↗</a></footer></body></html>

@@ -8,7 +8,7 @@ const path=require('node:path');
  const tab=await browser.newPage();
  await tab.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>window.copied=t}}));
  const root=path.resolve(__dirname,'../docs');
- for (const id of ['index','wireguard','desktop','payment','testing']){
+ for (const id of ['index','xray','wireguard','desktop','payment','testing']){
    const url=pathToFileURL(path.join(root,id+'.html'));
    await tab.goto(url.href);
    assert.equal(await tab.locator('h1').count(),1);
@@ -28,8 +28,12 @@ const path=require('node:path');
      await tab.click('#install button',{timeout:3000});
      assert.equal(await tab.evaluate(()=>window.copied),fs.readFileSync(path.join(root,id+'.yaml'),'utf8'));
    }
-   await tab.click('nav a[href="index.html#happ"]');
-   await tab.waitForSelector('details#happ[open]',{timeout:2500});
+   await tab.click('nav a[href="index.html#help"]');
+   await tab.waitForSelector('#help',{timeout:2500});
+   for (const summary of await tab.locator('#help summary').all()){
+     await summary.click();
+     assert.equal(await tab.locator('#help details[open]').count(),1);
+   }
    console.log(id+' OK');
  }
  }finally{await browser.close()}
