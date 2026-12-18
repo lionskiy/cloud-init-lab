@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 360">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b5ecda"/><stop offset="1" stop-color="#eff6dd"/></linearGradient>
+ <g id="edit" stroke-linecap="round">
+ <rect width="214" height="128" rx="5" fill="#123836"/>
+ <path d="M6 17H208M44 21V121" stroke="#32625d" stroke-width="1.5"/>
+ <circle cx="11" cy="9" r="3" fill="#ff996d"/><circle cx="21" cy="9" r="3" fill="#ffdc7f"/><circle cx="31" cy="9" r="3" fill="#88edbe"/>
+ <path stroke="#6b9590" stroke-width="3" d="M10 31H32M14 39H28M14 47H32M10 67H28"/>
+ <path stroke="#ff9761" stroke-width="4" d="M56 49H83M67 71H100M56 104H77"/>
+ <path stroke="#8be2bc" stroke-width="4" d="M91 49H116M67 60H95M78 82H118M86 104H132M73 93H88"/>
+ <path stroke="#ffe0a2" stroke-width="4" d="M122 49H141M102 60H165M109 71H148M126 82H147M139 104H148"/>
+ <path stroke="#fff" d="M154 99V108"/>
+ <text x="54" y="35" font-family="monospace" font-size="11" fill="#f3fff2">demo.txt</text>
+ </g>
+</defs>
+<path d="M12 286C-4 174 60 136 111 86S274-12 357 55 510 144 497 307Z" fill="url(#sky)"/>
+<circle cx="394" cy="113" r="43" fill="#ffae72"/>
+<path fill="#fffdf3" d="M31 122q0-12 16-12c2-26 37-30 45-9q18-4 22 9 15 0 16 12zM368 142q1-12 15-12c3-20 30-22 38-5q17-4 21 9 12-1 14 8z"/>
+<g stroke="#17524b" stroke-width="2.6" stroke-linejoin="round">
+ <path d="M117 169V97q0-19 18-19h124m24 0h44q16 0 16 15v126" fill="none" stroke-dasharray="6 6"/>
+ <path fill="#fffef9" d="M208 109a30 30 0 0 1-3-60q8-30 41-30c22 0 39 15 43 35a28 28 0 0 1-2 55Z"/>
+ <path d="M228 53h15l6 7h20v26h-41Z" fill="#ffc16e"/>
+ <path d="M228 86l5-19h41l-5 19Z" fill="#ff965f"/>
+ <path d="M45 51h20m-10-10v20M461 176h14m-7-7v14M317 29h14m-7-7v14" fill="none" stroke-linecap="round"/>
+</g>
+<ellipse cx="252" cy="312" rx="242" ry="21" fill="#b3dacc" opacity=".65"/>
+<g stroke="#123836" stroke-width="3" stroke-linejoin="round">
+ <path d="M129 262h44l6 36h-56Z" fill="#9dc3bc"/>
+ <rect x="101" y="296" width="100" height="8" rx="4" fill="white"/>
+ <rect x="34" y="132" width="234" height="146" rx="12" fill="#fffef9"/>
+ <use href="#edit" x="44" y="141" stroke="none"/>
+ <rect x="251" y="185" width="205" height="130" rx="10" fill="#eff7f0"/>
+ <use href="#edit" transform="translate(259 193) scale(.883)" stroke="none"/>
+ <path d="M225 311h257q-1 14-20 14H245q-19 0-20-14Z" fill="#fffef9"/>
+ <path d="M328 312h53l-6 5h-41Z" fill="#a4c4bf"/>
+ <path d="M49 310h35q5-7 5-30H44q0 23 5 30z" fill="#ff9157"/>
+ <path d="M88 285q20-3 13 10-3 6-14 6" fill="none"/>
+ </g>
+</svg>

@@ -1,14 +1,35 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Два сценария cloud-init для Ubuntu 24.04 · VPS Практика</title><meta name="description" content="Сценарии для частной сети и удалённой разработки. Установка, диагностика и проверка на Ubuntu.">
+<title>Один VS Code на двух компьютерах — удалённый рабочий стол с Claude Code · VPS Практика</title><meta name="description" content="Как настроить на VPS рабочий стол с VS Code, Firefox и Claude Code и открывать один проект с разных компьютеров. Файл установки и пошаговое подключение.">
 <link rel="canonical" href="https://lionskiy.github.io/cloud-init-lab/">
-<link rel="stylesheet" href="style.css"><script defer src="copy.js"></script></head>
-<body><header><a class="logo" href="index.html"><i>›_</i> VPS Практика</a><nav><a  href="wireguard.html">WireGuard</a><a  href="desktop.html">Рабочий стол</a><a  href="payment.html">Оплата</a><a  href="testing.html">Тесты</a></nav></header>
-<main><section class="hero"><div><div class="kicker">UBUNTU 24.04 LTS   /   CLOUD-INIT</div>
-<h1>Что запустить на своём VPS?</h1>
-<p>Выберите сценарий. Скопируйте один файл в панель облака и проверьте результат по инструкции.</p></div>
-<div class="stack"><div><span>cloud-init<small>Проверка YAML</small></span></div><div><span>Ubuntu 24.04<small>Тест в контейнере</small></span></div><div><span>VPS<small>Проверка впереди</small></span></div></div></section>
-<section class="grid"><div class="card"><span class="num">01 / СЕТЬ</span><h2>Приватный туннель</h2><p>Соедините одно устройство с сервером через WireGuard. Получите профиль по SSH и уведомление в Telegram.</p><a class="cta" href="wireguard.html">Настроить сеть ↗</a></div>
-<div class="card"><span class="num">02 / РАЗРАБОТКА</span><h2>Рабочий стол</h2><p>Разверните XFCE, Firefox и VS Code с Claude Code. Подключайтесь через SSH, сохраняя порт RDP закрытым.</p><a class="cta" href="desktop.html">Открыть инструкцию ↗</a></div></section>
-<p class="note"><b>До аренды</b> · Это предварительная версия для новых машин. Проверьте <a href="testing.html">статус испытаний</a>. Для работы с Claude сначала уточните <a href="payment.html">доступность аккаунта и условия оплаты</a>.</p></main>
+<link rel="stylesheet" href="style.css?v=2"><script defer src="copy.js?v=2"></script></head>
+<body><header><a class="logo" href="index.html"><i aria-hidden="true">›_</i> VPS Практика</a><nav><a  href="desktop.html">Рабочий стол</a><a  href="payment.html">Расходы и аккаунт</a><a  href="wireguard.html">Доступ к серверу</a><a  href="testing.html">Проверки</a><a href="index.html#happ">Happ</a></nav></header>
+<main><section class="hero">
+  <div>
+    <div class="kicker">Удалённая разработка</div>
+    <h1>Один VS Code <br>на двух компьютерах</h1>
+    <p>Начните писать код дома, сохраните файл и продолжите с ноутбука. VS Code, расширение Claude Code и сам проект останутся на сервере. Переносить файлы между компьютерами не придётся.</p>
+    <div class="actions"><a class="cta" href="desktop.html">Настроить рабочий стол <span aria-hidden="true">→</span></a><a href="payment.html">Расходы и доступ к Claude</a></div>
+  </div>
+  <img src="desk.svg" alt="Домашний компьютер и ноутбук открывают один проект на удалённом сервере" width="510" height="360">
+</section>
+<p class="notice"><b>Перед арендой</b> Нужен чистый сервер с Ubuntu 24.04 и доступ по SSH. Пока тестировал только в контейнере. <a href="testing.html">Что уже проверено</a></p>
+<section class="steps">
+  <h2>Как это работает</h2>
+  <ol>
+    <li><h3>Добавьте файл при аренде</h3><p>Скопируйте установщик из инструкции в поле cloud-init при создании сервера. При первом запуске он установит рабочий стол, Firefox и VS Code с расширением Claude Code.</p></li>
+    <li><h3>Откройте рабочий стол</h3><p>Задайте пароль и подключитесь через SSH и приложение для удалённого рабочего стола. Для Claude нужен свой аккаунт. Можно работать и без него.</p></li>
+    <li><h3>Продолжите с ноутбука</h3><p>Сохраните файл на сервере. На втором компьютере подключитесь к тому же серверу, войдите под тем же именем и откройте папку проекта.</p></li>
+  </ol>
+</section>
+<section class="faq" id="network">
+  <h2>Когда нужен другой вариант</h2>
+  <details><summary>Мне нужно только редактировать файлы на сервере</summary>
+  <p>Если VS Code уже стоит на компьютере, попробуйте <a href="https://code.visualstudio.com/docs/remote/ssh">Remote – SSH</a>. Так вы откроете папку с сервера в местном редакторе. Устанавливать графический рабочий стол на сервер не потребуется.</p></details>
+  <details><summary>Хочу открыть личную панель только со своего устройства</summary>
+  <p>В <a href="wireguard.html">инструкции по WireGuard</a> вы соедините устройство с отдельным сервером. Чтобы закрыть панель от внешнего доступа, её нужно отдельно настроить на внутренний адрес. Остальной интернет-трафик пойдёт как обычно.</p></details>
+  <details id="happ"><summary>Мне нужен VPN для всего телефона и ключ для Happ</summary>
+  <p>Выдачу ключа через Telegram ещё тестирую. Бот пока не запущен. Файл WireGuard на этом сайте даёт доступ только к серверу. Если вам нужен именно Happ, пока не арендуйте сервер по этим инструкциям.</p></details>
+</section>
+</main>
 <footer><span>Версия 0.1 · 18 декабря 2026</span><a href="https://github.com/lionskiy/cloud-init-lab">Исходники на GitHub ↗</a></footer></body></html>

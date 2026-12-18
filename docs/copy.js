@@ -15,3 +15,10 @@ for (const block of document.querySelectorAll('pre')) {
 }
 const template = document.getElementById('yaml');
 if (template) attach(document.querySelector('#install'),'Копировать cloud-init',template.textContent);
+
+function revealSection() {
+  const section = document.getElementById(location.hash.slice(1));
+  if (section instanceof HTMLDetailsElement) section.open = true;
+}
+revealSection();
+window.addEventListener('hashchange', revealSection);

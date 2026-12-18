@@ -2,14 +2,20 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Рабочий стол · VPS Практика</title><meta name="description" content="Установка XFCE, XRDP, Firefox, VS Code и Claude Code на Ubuntu 24.04 через cloud-init.">
 <link rel="canonical" href="https://lionskiy.github.io/cloud-init-lab/desktop.html">
-<link rel="stylesheet" href="style.css"><script defer src="copy.js"></script></head>
-<body><header><a class="logo" href="index.html"><i>›_</i> VPS Практика</a><nav><a  href="wireguard.html">WireGuard</a><a aria-current="page" href="desktop.html">Рабочий стол</a><a  href="payment.html">Оплата</a><a  href="testing.html">Тесты</a></nav></header>
-<main><article><a href="index.html">← Все сценарии</a><h1>Удалённый рабочий стол с VS Code и Claude Code</h1>
-<p>Я запускал личные сайты на Timeweb, а для собственных проектов использую сервер с несколькими сервисами. Мой вариант обошёлся примерно в <strong>150 долларов</strong>, включая 20 долларов за подписку Claude. Это мой пример расходов. Для редактора и браузера можно начать с меньшей машины.</p>
-<p>Установщик готовит XFCE, Firefox, XRDP, VS Code и расширение Anthropic на Ubuntu 24.04. Вход в аккаунт и оплату выполняет владелец. Доступ к рабочему столу идёт через SSH. Публичный порт 3389 не нужен.</p>
+<link rel="stylesheet" href="style.css?v=2"><script defer src="copy.js?v=2"></script></head>
+<body><header><a class="logo" href="index.html"><i aria-hidden="true">›_</i> VPS Практика</a><nav><a aria-current="page" href="desktop.html">Рабочий стол</a><a  href="payment.html">Расходы и аккаунт</a><a  href="wireguard.html">Доступ к серверу</a><a  href="testing.html">Проверки</a><a href="index.html#happ">Happ</a></nav></header>
+<main><article><a href="index.html">← На главную</a><h1>Как работать в одном VS Code с двух компьютеров</h1>
+<p>Представьте, что дома вы правите сайт, а в поездку берёте другой ноутбук. Вы сохраните файлы на сервере, подключитесь с ноутбука и откроете ту же папку в том же редакторе. Домашний компьютер можно выключить.</p>
+<p>Один файл установит рабочий стол Ubuntu, браузер Firefox, VS Code и расширение Claude Code. Вручную нужно добавить SSH-ключ каждого компьютера, задать пароль, подключиться и при желании войти в Claude. Команды для компьютера ниже рассчитаны на терминал macOS или Linux.</p>
 <blockquote>
-<p>Версия 0.1. На отдельном VPS ещё нужно проверить запуск с нуля, перезагрузку, графический вход и авторизацию. Начните с проверки доступности самого сервиса.</p>
-</blockquote><div class="between" id="install"><a download href="desktop.yaml">Скачать desktop.yaml ↓</a></div><script type="text/plain" id="yaml">#cloud-config
+<p><strong>Пробная версия.</strong> Установку приложений я проверил в контейнере. Подключение с двух компьютеров к настоящему VPS ещё предстоит проверить. <a href="testing.html">Результаты тестов</a></p>
+</blockquote>
+<p><a href="#server">Перейти к установке</a> · <a href="payment.html">Узнать про аккаунт и оплату Claude</a></p>
+<h2>01. До оплаты</h2>
+<p>Если хотите использовать Claude Code, проверьте <a href="https://www.anthropic.com/legal/supported-regions">доступность Claude</a> по месту своего нахождения, требования к номеру и условия подписки. Страна дата-центра определяет расположение машины. Она не подтверждает местонахождение пользователя. Вход через Google не изменяет требований Anthropic.</p>
+<p>Если вам достаточно местного редактора, можно обойтись меньшей машиной и <a href="https://code.visualstudio.com/docs/remote/ssh">VS Code Remote – SSH</a> на своём компьютере. Подключитесь через команду Remote-SSH: Connect to Host, откройте папку проекта и проверьте в Extensions, в каком окружении запускается расширение.</p>
+<p><a id="server"></a></p>
+<h2>02. Выбрать сервер и загрузить cloud-init</h2><div class="between" id="install"><a download href="desktop.yaml">Скачать desktop.yaml ↓</a></div><script type="text/plain" id="yaml">#cloud-config
 write_files:
   - path: /usr/local/sbin/lab-desktop
     owner: root:root
@@ -160,21 +166,18 @@ write_files:
 runcmd:
   - [bash, /usr/local/sbin/lab-desktop]
 </code></pre></details>
-<p><strong><a href="desktop.yaml">Скачать desktop.yaml</a></strong> · <a href="payment.html">Карта, номер и аккаунт</a> · <a href="testing.html">Статус испытаний</a></p>
-<h2>01. До оплаты</h2>
-<p>Проверьте <a href="https://www.anthropic.com/legal/supported-regions">доступность Claude</a> по месту своего нахождения, требования к номеру и условия подписки. Страна дата-центра определяет расположение машины. Она не подтверждает местонахождение пользователя. Вход через Google не изменяет требований Anthropic.</p>
-<p>Если вам достаточно обычного терминала, можно обойтись меньшей машиной и <a href="https://code.visualstudio.com/docs/remote/ssh">VS Code Remote – SSH</a> на своём компьютере. Подключитесь через команду Remote-SSH: Connect to Host, откройте папку проекта и проверьте в Extensions, в каком окружении запускается расширение.</p>
-<h2>02. Выбрать сервер и загрузить cloud-init</h2>
+<p>Я размещаю личные сайты в Timeweb. Для пробы я бы начал с отдельной небольшой машины. Мой комплект обошёлся примерно в $150 с учётом $20 за подписку Claude. На том сервере у меня работало ещё несколько проектов, поэтому эти расходы не стоит брать за минимальный бюджет.</p>
+<p><a rel="sponsored nofollow" href="https://timeweb.cloud/?i=36276&utm_source=pages&utm_medium=referral&utm_campaign=cloudlabdesktop">Открыть Timeweb Cloud</a> · Ссылка партнёрская. При регистрации и оплате я могу получить комиссию.</p>
 <ol>
-<li>Создайте SSH-ключ на компьютере. Не перезаписывайте существующий файл. Сохраните парольную фразу.</li>
+<li>На каждом своём компьютере создайте отдельный SSH-ключ. Если папки <code>~/.ssh</code> ещё нет, сначала выполните <code>mkdir -p ~/.ssh</code>. Не перезаписывайте существующий файл. Сохраните парольную фразу.</li>
 </ol>
 <pre><code class="language-bash">ssh-keygen -t ed25519 -f ~/.ssh/lab_vps
 cat ~/.ssh/lab_vps.pub
 </code></pre>
 <ol start="2">
-<li>В Timeweb Cloud откройте «Облачные серверы» → «Создать». Для первой проверки я бы взял чистую Ubuntu 24.04 LTS x86-64, 2 vCPU, 4 ГБ RAM и 30 ГБ SSD. Для нескольких вкладок и сборок может понадобиться больше памяти. Публичный IPv4 и исходящий HTTPS нужны для этого сценария. Разрешите входящий TCP 22 только с вашего адреса. Оставьте 3389 закрытым.</li>
+<li>В Timeweb Cloud откройте «Облачные серверы» → «Создать». Для первой проверки я бы взял чистую Ubuntu 24.04 LTS x86-64, 2 vCPU, 4 ГБ RAM и 30 ГБ SSD. Для нескольких вкладок и сборок может понадобиться больше памяти. Публичный IPv4 и исходящий HTTPS нужны для этого сценария. Разрешите входящий TCP 22 только с адресов ваших компьютеров. Оставьте 3389 закрытым.</li>
 <li>Проверьте <a href="https://timeweb.cloud/docs/zony-dostupnosti/servisy-i-zony-dostupnosti">список локаций Timeweb</a>. Сингапур в открытом списке на дату подготовки я не нашёл. Если нужен именно этот дата-центр из-за задержки до ваших сервисов, у DigitalOcean есть <a href="https://docs.digitalocean.com/platform/regional-availability/">SGP1</a>. На другом облаке проверьте поддержку user-data, имя SSH-пользователя и тариф.</li>
-<li>Добавьте публичный ключ из <code>.pub</code>, откройте <a href="https://timeweb.cloud/docs/cloud-servers/manage-servers/cloud-init">cloud-init</a>, вставьте весь YAML со строки <code>#cloud-config</code>. Не добавляйте пароли. Уточните стоимость, затем создайте сервер. Этот файл рассчитан на отдельный новый VPS. Не переустанавливайте им действующую машину.</li>
+<li>Добавьте публичные ключи из файлов <code>.pub</code> обоих компьютеров, откройте <a href="https://timeweb.cloud/docs/cloud-servers/manage-servers/cloud-init">cloud-init</a>, вставьте весь YAML со строки <code>#cloud-config</code>. Не добавляйте пароли. Уточните стоимость, затем создайте сервер. Этот файл рассчитан на отдельный новый VPS. Не переустанавливайте им действующую машину.</li>
 <li>В командах ниже замените <code>192.0.2.10</code> своим IPv4. При первом подключении сверьте SSH-отпечаток с тем, который показывает консоль VPS по команде <code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code>.</li>
 </ol>
 <h2>03. Задать пароль рабочего стола</h2>
@@ -192,7 +195,14 @@ exit
 <pre><code class="language-bash">ssh -i ~/.ssh/lab_vps -N -o ExitOnForwardFailure=yes -L 127.0.0.1:13389:127.0.0.1:3389 root@192.0.2.10
 </code></pre>
 <p>В Windows откройте «Подключение к удалённому рабочему столу», на Mac — Windows App, на Linux — Remmina. Укажите адрес <code>127.0.0.1:13389</code>. Для проверки сертификата на сервере выполните <code>openssl x509 -in /etc/xrdp/cert.pem -noout -fingerprint -sha256</code>. Не принимайте неожиданную смену сертификата. В XRDP выберите Xorg и войдите как <code>labdesk</code>. Закрыв SSH-туннель, вы прервёте подключение.</p>
-<h2>05. Подключить Claude Code</h2>
+<h2>05. Проверить работу с двух компьютеров</h2>
+<ol>
+<li>В удалённом рабочем столе откройте VS Code. Сохраните на сервере файл <code>/home/labdesk/demo.txt</code> с текстом «Начал дома».</li>
+<li>Закройте редактор, выйдите из сеанса через меню рабочего стола и остановите SSH-туннель сочетанием Ctrl+C в местном терминале.</li>
+<li>На ноутбуке повторите шаг 04 со своим ключом и тем же адресом сервера. Если сеть сменилась, проверьте разрешённые адреса в правилах для TCP 22. Войдите под тем же пользователем <code>labdesk</code>.</li>
+<li>Откройте в VS Code тот же файл. Видите «Начал дома»? Значит, оба компьютера работают с одной папкой. Теперь можно перенести проект на сервер. Продолжайте делать резервные копии.</li>
+</ol>
+<h2>06. Подключить Claude Code по желанию</h2>
 <ol>
 <li>В XFCE откройте Firefox и войдите в свой аккаунт на <a href="https://claude.ai/">claude.ai</a>. Если нужна подписка, проверьте доступность тарифа и цену в аккаунте.</li>
 <li>Запустите Visual Studio Code из меню или командой <code>code</code> в терминале XFCE под labdesk. Откройте Extensions, найдите <code>anthropic.claude-code</code> и проверьте издателя Anthropic. <a href="https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code">Официальное расширение</a> содержит собственную копию Claude Code.</li>
@@ -207,6 +217,5 @@ exit
 <li><strong>Ошибка авторизации.</strong> Проверьте статус подписки, регион, номер и <a href="https://support.claude.com/">официальную справку</a>. Переустановка машины не исправляет ограничение аккаунта.</li>
 </ul>
 <p>Использованы <a href="https://code.visualstudio.com/docs/setup/linux">репозиторий VS Code</a>, <a href="https://support.mozilla.org/en-US/kb/manually-install-firefox-linux">пакет Firefox</a> и <a href="https://code.claude.com/docs/en/vs-code">документация Anthropic</a>.</p>
-<p>Я участвую в партнёрской программе. Ссылка на <a rel="sponsored nofollow" href="https://timeweb.cloud/?i=36276&utm_source=pages&utm_medium=referral&utm_campaign=cloudlabdesktop">Timeweb Cloud</a> в этом абзаце партнёрская. При регистрации и оплате я могу получить комиссию.</p>
 </article></main>
 <footer><span>Версия 0.1 · 18 декабря 2026</span><a href="https://github.com/lionskiy/cloud-init-lab">Исходники на GitHub ↗</a></footer></body></html>
