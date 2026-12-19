@@ -6,6 +6,19 @@ tw='https://timeweb.cloud/docs/cloud-servers/manage-servers/create-server'
 price='https://timeweb.cloud/services/cloud-servers?location=de'
 loc='https://www.anthropic.com/legal/supported-regions'
 links=[]
+def region_example():
+ return f'''<figure style="margin:18px 0;padding:14px;background:white;border:1px solid #dce1e8;border-radius:18px">
+<figcaption><strong>В разделе «Регион» выберите Нидерланды (AMS-1).</strong></figcaption>
+<button type="button" aria-label="Увеличить пример выбора региона" onclick="document.getElementById('regionZoom').showModal()" style="display:block;width:100%;padding:0;border:0;background:white;cursor:zoom-in">
+<svg viewBox="30 245 703 199" style="display:block;width:100%;height:auto" role="img" aria-label="В нижнем ряду слева выделены Нидерланды">
+<image href="timeweb-regions.png" width="763" height="475"/>
+<rect x="44" y="259" width="213" height="171" rx="14" fill="none" stroke="#304cff" stroke-width="4"/>
+</svg></button>
+<small><a href="{tw}">Скриншот Timeweb</a> · Нажмите для увеличения. Расчёт выше сделан для Франкфурта. Цену в Нидерландах уточните в панели.</small>
+<dialog id="regionZoom" aria-label="Выбор региона" style="width:min(96vw,1100px);border:0;border-radius:16px;padding:12px" onclick="this.close()"><form method="dialog"><button style="cursor:pointer">Закрыть ×</button></form></dialog>
+<script>document.getElementById('regionZoom').append(document.currentScript.parentElement.querySelector('svg').cloneNode(true))</script>
+</figure>'''
+
 def page(name,title,desc,body):
  url=base+('' if name=='index' else name+'.html')
  links.append(url)
@@ -98,7 +111,9 @@ page('xray',title,lead,start(title,lead)+bar('Выбрать сервер','По
 <div class="box calc"><div class="row"><label>Сервер, ₽/мес<input type="number" min="0" max="1000000" step="any" value="1820"></label><label>Доплата за IPv4, ₽/мес<input type="number" min="0" max="1000000" step="any" value="0"></label></div><output aria-live="polite">1 820 ₽ в месяц</output><small>За аренду вы платите хостингу. Инструкция бесплатна.</small></div>
 <h2 id="s1">1. Выберите сервер</h2>
 <p>Если у вас уже есть личная ссылка на профиль, сразу <a href="#s3">подключите Happ</a>. Для своего сервера проще начать с провайдера, предлагающего готовый образ с Xray и панелью 3X-UI. До оплаты уточните наличие образа, публичного IPv4, лимиты трафика и правила сервиса. Обычная пустая Ubuntu сама ключ не выдаст.</p>
-<p>Для пробы с одним телефоном ориентир — одно ядро, 1 ГБ памяти и 15 ГБ диска. Выберите регион, создайте сервер с выбранным образом и откройте данные для входа в панели хостинга. Смените начальный пароль панели и ограничьте доступ к ней своим IP.</p>
+<p>Для пробы с одним телефоном ориентир — одно ядро, 1 ГБ памяти и 15 ГБ диска.</p>
+{region_example()}
+<p>Создайте сервер с выбранным образом и откройте данные для входа в панели хостинга. Смените начальный пароль панели и ограничьте доступ к ней своим IP.</p>
 <h2 id="s2">2. Создайте личный профиль в 3X-UI</h2>
 <ol><li>В разделе Inbounds откройте уже настроенное подключение VLESS. Если список пуст, сначала настройте защищённое подключение по <a href="https://github.com/MHSanaei/3x-ui">руководству 3X-UI</a> или инструкции к образу. Не публикуйте административную панель без защиты.</li>
 <li>Добавьте клиента для телефона, задайте понятное имя и сохраните. Убедитесь, что порт выбранного подключения разрешён в сетевом экране облака.</li>
