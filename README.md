@@ -1,6 +1,6 @@
 # Свой доступ
 
-- [Claude Code в VS Code](https://lionskiy.github.io/cloud-init-lab/claude.html) — номер, рабочий стол в Сингапуре, регистрация Google и вход в Claude.
+- [Claude Code в VS Code](https://lionskiy.github.io/cloud-init-lab/claude.html) — карта зарубежного банка, номер и сервер той же страны, регион Google и вход в Claude.
 - [Свой доступ к зарубежным ресурсам](https://lionskiy.github.io/cloud-init-lab/xray.html) — расчёт аренды, профиль Xray и подключение телефона через Happ.
 - [Оплата и SMS](https://lionskiy.github.io/cloud-init-lab/payment.html) — расходы и требования к номеру.
 

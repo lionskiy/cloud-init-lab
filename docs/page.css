@@ -79,3 +79,9 @@ article .guideTitle{font-size:clamp(28px,3vw,36px);margin-top:46px}
 .claude .bar a{padding:14px 10px;text-align:center;color:var(--accent);font-size:15px}
 @media(max-width:850px){.landing{grid-template-columns:1fr;margin-top:16px}.landing aside img{max-width:260px}.landing span{max-width:none}.landing .row{justify-content:center}.landing p{font-size:17px}.claude .bar{grid-template-columns:1fr 1fr}.claude .bar a{text-align:left}.landing aside{padding:15px}.landing aside strong{font-size:21px}}
 @media(max-width:450px){.landing h1,.xray .landing h1{font-size:clamp(26px,7.9vw,34px);overflow-wrap:anywhere}.landing span{font-size:13px}.landing aside img{max-width:195px}.landing{padding:19px;grid-template-columns:minmax(0,1fr)}}
+
+.country-rule{margin:22px 0;padding:20px 24px;border-left:5px solid var(--accent);border-radius:0 16px 16px 0;background:var(--tint)}
+.country-rule strong{display:block;color:var(--accent);font-size:21px;line-height:1.25;margin-bottom:8px}
+.claude .bar{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.claude .bar a{text-align:left;padding:14px;font-size:16px}
+@media(max-width:480px){.claude .bar{grid-template-columns:1fr}.claude .bar a{padding:10px 14px}}
