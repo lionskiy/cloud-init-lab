@@ -25,10 +25,11 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
  }
  if(['claude.html','xray.html'].includes(n)){
  const vpn=n==='xray.html'
+ if(!vpn) assert.deepEqual(await t.locator('article h2[id],article h3[id]').evaluateAll(nodes=>nodes.map(e=>e.id)),['phone','server','google','login','card','code'])
  const content=await t.locator('main').innerText()
  assert.ok(!content.includes(vpn?'Claude':'Happ'))
  await t.locator('.landing .btn').click()
- assert.equal(new URL(t.url()).hash,vpn?'#s1':'#card')
+ assert.equal(new URL(t.url()).hash,vpn?'#s1':'#phone')
  }
  console.log(n,'OK')
  }
