@@ -83,11 +83,17 @@ page('claude',title,lead,start(title,lead)+'''<div class="country-rule"><strong>
 <p>Если такой номер уже есть, покупать новый не нужно. Номер из сервиса разовых SMS можно потерять, а туристическая eSIM только для интернета не принимает коды.</p>
 <h2 id="server">3. Выберите сервер в той же стране</h2>
 <p>Если рабочий стол уже настроен, откройте его и <a href="#google">перейдите к регистрации Google</a>. Если начинаете с нуля, выбирайте сервер с графическим рабочим столом и браузером. Для начала подойдёт машина с двумя ядрами и 4 ГБ памяти.</p>
-<ol><li>В панели хостинга выберите страну выпуска карты. Для Сингапура у DigitalOcean это регион <a href="https://docs.digitalocean.com/platform/regional-availability/">SGP1</a>. Сверьте месячную цену и стоимость публичного IPv4.</li>
+<div class="box"><strong>Сингапур · HostHatch</strong>
+<p>Мой сервер в Сингапуре работает на HostHatch. В панели выберите виртуальную машину Compute и регион Singapore.</p>
+<a class="btn" href="https://hosthatch.com/">Открыть HostHatch</a></div>
+<div class="box"><strong>Казахстан · Timeweb Cloud</strong>
+<p>Если у вас казахстанская карта и номер, в Timeweb Cloud выберите Алматы (ALA-1). Сингапура в <a href="https://timeweb.cloud/docs/zony-dostupnosti/servisy-i-zony-dostupnosti">списке регионов Timeweb</a> нет.</p>
+<a class="btn" rel="sponsored nofollow" href="https://timeweb.cloud/services/cloud-servers?location=kz&amp;i=36276&amp;utm_source=guide&amp;utm_medium=referral&amp;utm_campaign=claude_desktop">Выбрать сервер в Алматы</a>
+<p class="small">Ссылка партнёрская. За аренду вы платите напрямую Timeweb.</p></div>
+<ol><li>Перед оплатой проверьте регион и цену за месяц с учётом публичного IPv4.</li>
 <li>Выберите готовый образ с рабочим столом. Если выбрали обычную Ubuntu, сначала <a href="https://www.digitalocean.com/community/tutorials/how-to-enable-remote-desktop-protocol-using-xrdp-on-ubuntu-22-04">настройте графический доступ через XRDP</a>. Не открывайте порт 3389 для всего интернета.</li>
 <li>Подключитесь к рабочему столу по инструкции провайдера. Для RDP на Mac подойдёт Windows App, на Windows — «Подключение к удалённому рабочему столу». Используйте защищённый туннель или ограничьте доступ своим IP.</li></ol>
 <p>На экране должен появиться рабочий стол другого компьютера. Откройте на нём Chrome или Firefox. Если видите только терминал SSH, браузер на сервере ещё не открыт.</p>
-<p>Для выбранной страны сравните <a rel="sponsored nofollow" href="https://timeweb.cloud/?i=36276&amp;utm_source=guide&amp;utm_medium=referral&amp;utm_campaign=claude_desktop">тарифы Timeweb Cloud</a>. Перед оплатой проверьте список доступных городов. Ссылка партнёрская.</p>
 <h2 id="google">4. Сверьте регион Google и войдите в Claude</h2>
 <ol><li>В окне удалённого рабочего стола откройте <a href="https://ipinfo.io/" target="_blank" rel="noopener">IPinfo</a>. Сверьте страну выхода со страной выпуска карты и номера. Для Сингапура ожидается <b>Singapore (SG)</b>. Если видите домашний IP, проверьте, в каком браузере открыта вкладка. Если страна сервера определилась неверно, уточните адрес у провайдера.</li>
 <li>В этом же браузере откройте <a href="https://accounts.google.com/signup" target="_blank" rel="noopener">регистрацию Google</a>. Выберите «Для личного использования», введите свои данные, выберите адрес Gmail и задайте уникальный пароль.</li>
