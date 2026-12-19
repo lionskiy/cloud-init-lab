@@ -58,9 +58,9 @@ def page(name,title,desc,body):
  (D/(name+'.html')).write_text(f'''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}"><meta name="robots" content="index,follow">
 <link rel="canonical" href="{url}"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}">
-<link rel="stylesheet" href="page.css"><script defer src="ui.js"></script><script type="application/ld+json">{json.dumps(data,ensure_ascii=False)}</script></head>
+<link rel="stylesheet" href="page.css?v=2"><script defer src="ui.js"></script><script type="application/ld+json">{json.dumps(data,ensure_ascii=False)}</script></head>
 <body class="{theme}" id="top"><header>{header}</header>
-<main>{body}</main><footer><p>Некоторые ссылки на сайте партнёрские. Если вы оформите услугу по такой ссылке, сервис может выплатить мне комиссию. Пользоваться инструкциями можно и без перехода по этим ссылкам.</p><span>lionskiy · Пошаговые инструкции</span><a href="claude.html">Claude Code</a><a href="xray.html">Свой доступ</a></footer></body></html>''')
+<main>{body}</main><footer><p>Некоторые ссылки партнёрские. Если вы оформите услугу, я могу получить комиссию.</p></p><span>lionskiy · Пошаговые инструкции</span><a href="claude.html">Claude Code</a><a href="xray.html">Свой доступ</a></footer></body></html>''')
 def start(title,lead):
  return f'<article><a class="label" href="index.html">← Настройка Claude Code</a><h1>{title}</h1><p class="lead">{lead}</p><p class="free"><strong>Инструкция бесплатна.</strong> Если вам понадобятся платные услуги, вы оплачиваете их напрямую в выбранных сервисах.</p>'
 def bar(*labels):
@@ -76,20 +76,19 @@ page('claude',title,lead,start(title,lead)+'''<div class="country-rule"><strong>
 <p>Посмотрите в приложении банка, кто выпустил карту, или уточните страну выпуска у поддержки. Валюта карты для этого не подходит. <a href="https://support.claude.com/en/articles/9402418-why-was-my-card-declined">Платёжный адрес</a> должен соответствовать данным банка и стране выпуска карты.</p>
 <p>Если у вас уже есть план с Claude Code, переходите к следующему шагу. Для ежемесячной подписки нужна карта с поддержкой регулярных международных платежей. Если такая карта есть, выпускать ещё одну не нужно.</p>
 <p>Если выбираете «Плати по всему миру», откройте приложение, выберите карту для подписок и до выпуска уточните у поддержки банк, валюту, комиссии и возможность оплаты Claude. Сравните итог с <a href="https://claude.com/pricing">ценой Pro</a> — $20 в месяц до налогов при помесячной оплате.</p>
-<div class="row"><a href="https://platipomiru.com/?code=L3MEWR9J" rel="sponsored nofollow">Плати по всему миру ↗</a><small>Партнёрская ссылка. Сервис может выплатить мне бонус.</small></div>
+<div class="row"><a href="https://platipomiru.com/?code=L3MEWR9J" rel="sponsored nofollow">Плати по всему миру ↗</a></div>
 
 <h2 id="phone">2. Возьмите номер той же страны</h2>
 <p>Выберите постоянный мобильный номер из той же страны, где выпущена карта. Убедитесь, что это номер из <a href="https://support.claude.com/en/articles/8287232-verify-your-phone-number">поддерживаемой страны</a>. Уточните у оператора, как долго действует номер и можно ли получать SMS в роуминге. Попросите знакомого отправить сообщение и убедитесь, что оно пришло.</p>
 <p>Если такой номер уже есть, покупать новый не нужно. Номер из сервиса разовых SMS можно потерять, а туристическая eSIM только для интернета не принимает коды.</p>
 <h2 id="server">3. Выберите сервер в той же стране</h2>
 <p>Если рабочий стол уже настроен, откройте его и <a href="#google">перейдите к регистрации Google</a>. Если начинаете с нуля, выбирайте сервер с графическим рабочим столом и браузером. Для начала подойдёт машина с двумя ядрами и 4 ГБ памяти.</p>
-<div class="box"><strong>Сингапур · HostHatch</strong>
+<div class="box provider"><strong>Сингапур · HostHatch</strong>
 <p>Мой сервер в Сингапуре работает на HostHatch. В панели выберите виртуальную машину Compute и регион Singapore.</p>
 <a class="btn" href="https://hosthatch.com/">Открыть HostHatch</a></div>
-<div class="box"><strong>Казахстан · Timeweb Cloud</strong>
+<div class="box provider"><strong>Казахстан · Timeweb Cloud</strong>
 <p>Если у вас казахстанская карта и номер, в Timeweb Cloud выберите Алматы (ALA-1). Сингапура в <a href="https://timeweb.cloud/docs/zony-dostupnosti/servisy-i-zony-dostupnosti">списке регионов Timeweb</a> нет.</p>
-<a class="btn" rel="sponsored nofollow" href="https://timeweb.cloud/services/cloud-servers?location=kz&amp;i=36276&amp;utm_source=guide&amp;utm_medium=referral&amp;utm_campaign=claude_desktop">Выбрать сервер в Алматы</a>
-<p class="small">Ссылка партнёрская. За аренду вы платите напрямую Timeweb.</p></div>
+<a class="btn" rel="sponsored nofollow" href="https://timeweb.cloud/services/cloud-servers?location=kz&amp;i=36276&amp;utm_source=guide&amp;utm_medium=referral&amp;utm_campaign=claude_desktop">Выбрать сервер в Алматы</a></div>
 <ol><li>Перед оплатой проверьте регион и цену за месяц с учётом публичного IPv4.</li>
 <li>Выберите готовый образ с рабочим столом. Если выбрали обычную Ubuntu, сначала <a href="https://www.digitalocean.com/community/tutorials/how-to-enable-remote-desktop-protocol-using-xrdp-on-ubuntu-22-04">настройте графический доступ через XRDP</a>. Не открывайте порт 3389 для всего интернета.</li>
 <li>Подключитесь к рабочему столу по инструкции провайдера. Для RDP на Mac подойдёт Windows App, на Windows — «Подключение к удалённому рабочему столу». Используйте защищённый туннель или ограничьте доступ своим IP.</li></ol>
@@ -134,7 +133,6 @@ page('payment','Как проверить номер и оплату Claude до
 <h2>2. Сравните полную стоимость</h2><p>В личном кабинете уточните доступные <a href="https://claude.com/pricing">тарифы Claude</a>. К стоимости подписки могут добавиться выпуск и обслуживание карты, конвертация, комиссии за пополнение и отказы. Уточните у эмитента поддержку регулярных списаний и платёжный адрес.</p>
 <h2>3. Проверьте условия до пополнения</h2><p>Если текущая карта поддерживает нужные платежи, начните с неё. Для сравнения посмотрите <a href="https://kb.platipomiru.com/nachalo-raboty/usloviya-kart.html">тарифы «Плати по всему миру»</a>. Уточните у поддержки применимые ограничения. При отказе узнайте причину в банке до следующей попытки.</p>
 <div class="row"><a class="btn" rel="sponsored nofollow" href="https://platipomiru.com/?code=L3MEWR9J">Открыть «Плати по всему миру»</a></div>
-<p class="small">Партнёрская ссылка. За активацию карты новым пользователем я могу получить бонус.</p>
 <h2>Что дальше?</h2><p>Если аккаунт работает, для чата сервер не нужен. Для программирования в отдельной среде есть <a href="claude.html#code">инструкция по Claude Code</a>.</p></article>''')
 (D/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+u+'</loc></url>' for u in links)+'</urlset>')
 (D/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+base+'sitemap.xml\n')

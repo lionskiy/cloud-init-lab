@@ -85,3 +85,7 @@ article .guideTitle{font-size:clamp(28px,3vw,36px);margin-top:46px}
 .claude .bar{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .claude .bar a{text-align:left;padding:14px;font-size:16px}
 @media(max-width:480px){.claude .bar{grid-template-columns:1fr}.claude .bar a{padding:10px 14px}}
+
+.provider{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.provider .btn{margin-top:12px}
+article p + .row{margin-top:20px}
