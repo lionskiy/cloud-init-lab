@@ -1,226 +1,33 @@
-<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Настройка Claude · VPS Практика</title><meta name="description" content="Установка XFCE, XRDP, Firefox, VS Code и Claude Code на Ubuntu 24.04 через cloud-init.">
-<link rel="canonical" href="https://lionskiy.github.io/cloud-init-lab/desktop.html">
-<link rel="stylesheet" href="style.css?v=3"><script defer src="copy.js?v=2"></script></head>
-<body><header><a class="logo" href="index.html"><i aria-hidden="true">›_</i> VPS Практика</a><nav><a  href="xray.html">Xray и Happ</a><a aria-current="page" href="desktop.html">Настройка Claude</a><a  href="payment.html">Расходы и аккаунт</a><a  href="testing.html">Проверки</a><a href="index.html#help">Claude не открывается?</a></nav></header>
-<main><article><a href="index.html">← На главную</a><h1>Как открыть Claude на своём сервере</h1>
-<p>Я запускал Claude Code на сервере в Сингапуре. Самая неприятная мелочь оказалась в авторизации. Я работал на удалённой машине, а ссылка для входа могла открыться в браузере моего Mac. Поэтому я настроил открытие ссылок Claude в Chrome на самом сервере.</p>
-<h2>Как устроен мой рабочий вариант</h2>
-<ol>
-<li>Я выделил для графического рабочего стола отдельный контейнер Incus с Debian, 4 виртуальными ядрами и 8 ГБ памяти. Внутри работали XFCE и Chrome. Это параметры моей машины, для первого теста можно взять меньше.</li>
-<li>На Mac я открывал SSH-туннель и через него подключался к удалённому рабочему столу в браузере. Внутри рабочего стола открывал Chrome и входил в свой аккаунт.</li>
-<li>Я запускал Claude Code в терминале удалённого рабочего стола. Для VS Code Server отдельно настроил обработку ссылок авторизации. После обновления редактора стоит проверить, где открывается браузер.</li>
-<li>Для проверки откройте из удалённой среды обычную тестовую страницу. Если она открылась на вашем компьютере, запустите вход из терминала внутри удалённого рабочего стола и проверьте, в каком браузере продолжаете. Ссылки с кодами авторизации никому не пересылайте.</li>
-</ol>
-<h2>Как повторить на отдельном VPS</h2>
-<p>Для чистого сервера я подготовил более простой вариант с Ubuntu, Firefox и подключением через приложение удалённого рабочего стола. Здесь редактор и браузер запускаются в одном сеансе. Специальный обработчик ссылок для Mac в установщик не входит.</p>
-<p>До аренды убедитесь, что ваш регион поддерживается и вы можете войти в свой аккаунт. Если <a href="https://lionskiy.github.io/cloud-init-lab/#help">Claude не открывается</a>, сначала проверьте причину. Для настройки понадобятся SSH-ключ и пароль рабочего стола. Команды для компьютера ниже рассчитаны на терминал macOS или Linux.</p>
-<blockquote>
-<p><strong>Пробная версия.</strong> Установку приложений я проверил в контейнере. Вход в Claude на настоящем VPS ещё предстоит проверить. <a href="testing.html">Результаты тестов</a></p>
-</blockquote>
-<p><a href="#server">Перейти к установке</a> · <a href="payment.html">Узнать про аккаунт и оплату Claude</a></p>
-<h2>01. До оплаты</h2>
-<p>Если хотите использовать Claude Code, проверьте <a href="https://www.anthropic.com/legal/supported-regions">доступность Claude</a> по месту своего нахождения, требования к номеру и условия подписки. Страна дата-центра определяет расположение машины. Она не подтверждает местонахождение пользователя. Вход через Google не изменяет требований Anthropic.</p>
-<p>Если вам достаточно местного редактора, можно обойтись меньшей машиной и <a href="https://code.visualstudio.com/docs/remote/ssh">VS Code Remote – SSH</a> на своём компьютере. Подключитесь через команду Remote-SSH: Connect to Host, откройте папку проекта и проверьте в Extensions, в каком окружении запускается расширение.</p>
-<p><a id="server"></a></p>
-<h2>02. Выбрать сервер и загрузить cloud-init</h2><div class="between" id="install"><a download href="desktop.yaml">Скачать desktop.yaml ↓</a></div><script type="text/plain" id="yaml">#cloud-config
-write_files:
-  - path: /usr/local/sbin/lab-desktop
-    owner: root:root
-    permissions: '0700'
-    content: |
-      #!/usr/bin/env bash
-      set -Eeuo pipefail
-      export DEBIAN_FRONTEND=noninteractive
-      [[ $(id -u) == 0 ]] || { echo 'Run as root' >&2; exit 1; }
-      . /etc/os-release
-      [[ $ID == ubuntu && $VERSION_ID == 24.04 && $(dpkg --print-architecture) == amd64 ]] ||
-        { echo 'Requires fresh Ubuntu 24.04 amd64' >&2; exit 1; }
-      exec 9>/run/cloud-lab.lock
-      flock -w 1200 9
-      export NEEDRESTART_MODE=a
-      aptget() { apt-get -o Acquire::Retries=4 -o DPkg::Lock::Timeout=300 "$@"; }
-      aptget -o APT::Update::Error-Mode=any update
-      if id labdesk >/dev/null 2>&1 && [[ ! -f /var/lib/labdesk-owned ]]; then
-        echo 'Existing labdesk user. Refusing to change it.' >&2
-        exit 1
-      fi
-      if [[ -f /etc/xrdp/xrdp.ini && ! -f /var/lib/labdesk-owned ]]; then
-        echo 'Existing xrdp configuration. Use a fresh machine.' >&2
-        exit 1
-      fi
-      if ! id labdesk >/dev/null 2>&1; then
-        useradd -m -s /bin/bash labdesk
-        touch /var/lib/labdesk-owned
-      fi
-      # Prevent a remote desktop login with this account through SSH.
-      printf '%s\n' 'DenyUsers labdesk' > /etc/ssh/sshd_config.d/60-labdesk.conf
-      install -d -m 0755 /run/sshd
-      sshd -t
-      if systemctl is-active --quiet ssh.service; then systemctl reload ssh.service; fi
-      systemctl mask --now xrdp.service
-      aptget install -y --no-install-recommends xfce4 xfce4-terminal dbus-x11 xrdp xorgxrdp xserver-xorg-core xauth xfonts-base ssl-cert ca-certificates curl gnupg
-      usermod -aG ssl-cert xrdp
-      sed -i '/^\[Globals\]/,/^\[/s|^port=.*|port=tcp://127.0.0.1:3389|' /etc/xrdp/xrdp.ini
-      grep -Fxq 'port=tcp://127.0.0.1:3389' /etc/xrdp/xrdp.ini
-      printf '%s\n' '#!/bin/sh' 'exec dbus-run-session -- startxfce4' > /home/labdesk/.xsession
-      chown labdesk:labdesk /home/labdesk/.xsession
-      chmod 700 /home/labdesk/.xsession
-      systemctl unmask xrdp.service
-      systemctl enable xrdp.service
-      systemctl restart xrdp.service
-      sleep 2
-      if [[ $(ss -lntH 'sport = :3389' | awk '{print $4}') != 127.0.0.1:3389 ]]; then
-        systemctl disable --now xrdp.service
-        echo 'Unexpected xrdp listener' >&2
-        exit 1
-      fi
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как настроить Claude Code в VS Code на сервере в Сингапуре</title><meta name="description" content="Как подготовить карту и номер, создать сервер в Сингапуре, подключиться по SSH и запустить Claude Code в редакторе VS Code."><meta name="robots" content="index,follow">
+<link rel="canonical" href="https://lionskiy.github.io/cloud-init-lab/claude.html"><meta property="og:title" content="Как настроить Claude Code в VS Code на сервере в Сингапуре"><meta property="og:description" content="Как подготовить карту и номер, создать сервер в Сингапуре, подключиться по SSH и запустить Claude Code в редакторе VS Code."><meta property="og:url" content="https://lionskiy.github.io/cloud-init-lab/claude.html">
+<link rel="stylesheet" href="page.css"><script defer src="ui.js"></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Как настроить Claude Code в VS Code на сервере в Сингапуре", "description": "Как подготовить карту и номер, создать сервер в Сингапуре, подключиться по SSH и запустить Claude Code в редакторе VS Code.", "url": "https://lionskiy.github.io/cloud-init-lab/claude.html", "inLanguage": "ru", "author": {"@type": "Person", "name": "lionskiy", "url": "https://github.com/lionskiy"}}</script></head>
+<body class="claude" id="top"><header><a class="brand" href="#top"><b>↗</b>Claude Code</a><nav><a href="#card">Карта и номер</a><a href="#server">Сервер</a><a href="#code">VS Code</a></nav></header>
+<main><section class="landing"><div><h1>Перестань бояться блокировок Claude!</h1><p>Подключи VS Code к серверу в Сингапуре и работай с проектом по SSH. Пройдём пять шагов — от карты и номера для SMS до первого запроса в редакторе.</p>
+  <div class="row"><a class="btn" href="#card">Как настроить</a><span>Бесплатная инструкция</span></div></div>
+  <aside><img src="art1.svg" alt=""><strong>Около $150 на старте</strong><p>Пример для сервера с несколькими проектами. В сумму входят $20 за Claude Pro. Сервер не гарантирует защиту от блокировок.</p></aside></section>
+  <p class="terms">Инструкция бесплатная. За выбранные услуги платишь напрямую сервисам.</p><article><h2 class="guideTitle">Как запустить Claude Code в VS Code</h2><nav class="bar"><a href="#card">1. Карта</a><a href="#phone">2. Номер</a><a href="#server">3. Сингапур</a><a href="#login">4. Подключение</a><a href="#code">5. VS Code</a></nav>
+<p class="note">Россия не входит в <a href="https://www.anthropic.com/legal/supported-regions">поддерживаемые регионы Claude</a>. Для работы нужно физически находиться в поддерживаемом регионе. Сингапурский сервер этого не меняет.</p>
+<h2 id="card">1. Подготовьте карту для подписки</h2>
+<p>Если у вас уже есть план с Claude Code, переходите к следующему шагу. Для ежемесячной подписки нужна карта с поддержкой регулярных международных платежей. Если такая карта есть, выпускать ещё одну не нужно.</p>
+<p>Если выбираете «Плати по всему миру», откройте приложение, выберите карту для подписок и до выпуска уточните у поддержки банк, валюту, комиссии и возможность оплаты Claude. Сравните итог с <a href="https://claude.com/pricing">ценой Pro</a> — $20 в месяц до налогов при помесячной оплате.</p>
+<div class="row"><a href="https://platipomiru.com/?code=L3MEWR9J" rel="sponsored nofollow">Плати по всему миру ↗</a><small>Партнёрская ссылка. Сервис может выплатить мне бонус.</small></div>
+<h2 id="phone">2. Подтвердите номер и войдите в Claude</h2>
+<ol><li>Для новой регистрации подготовьте постоянный <a href="https://support.claude.com/en/articles/8287232-verify-your-phone-number">мобильный номер поддерживаемой страны</a>. Проверьте, что тариф принимает SMS. Одноразовые номера и eSIM только для интернета не подходят.</li><li>Откройте <a href="https://claude.ai/">claude.ai</a>, выберите вход через Google или почту. Если появится запрос номера, введите свой номер и код из SMS.</li><li>В настройках аккаунта откройте выбор плана. Если нужна подписка, выберите Pro, сверьте сумму, период списания и платёжные данные. Убедитесь, что план активен, прежде чем арендовать сервер.</li></ol>
+<h2 id="server">3. Создайте сервер в Сингапуре</h2>
+<p>Пример расчёта на старте — около $150 за весь комплект, включая $20 за Claude. Тогда на сервере работали и другие проекты. Стоимость выбранной машины смотрите в панели перед заказом.</p>
 
-      tmp=$(mktemp -d)
-      trap 'rm -f "$tmp/ms.asc" "$tmp/moz.asc"; rmdir "$tmp"' EXIT
-      curl -fsSL --retry 4 --max-time 60 https://packages.microsoft.com/keys/microsoft.asc -o "$tmp/ms.asc"
-      fingerprint=$(gpg --batch --show-keys --with-colons "$tmp/ms.asc" | awk -F: '$1=="fpr" && !seen++{print $10}')
-      [[ $fingerprint == BC528686B50D79E339D3721CEB3E94ADBE1229CF ]] || { echo 'Microsoft key mismatch' >&2; exit 1; }
-      install -m 644 "$tmp/ms.asc" /etc/apt/keyrings/cloud-lab-code.asc
-      echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/cloud-lab-code.asc] https://packages.microsoft.com/repos/code stable main' > /etc/apt/sources.list.d/cloud-lab-code.list
-      curl -fsSL --retry 4 --max-time 60 https://packages.mozilla.org/apt/repo-signing-key.gpg -o "$tmp/moz.asc"
-      mozk=$(gpg --batch --show-keys --with-colons "$tmp/moz.asc" | awk -F: '$1=="fpr" && !seen++{print $10}')
-      [[ $mozk == 35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3 ]] || { echo 'Mozilla key mismatch' >&2; exit 1; }
-      install -m 644 "$tmp/moz.asc" /etc/apt/keyrings/cloud-lab-firefox.asc
-      echo 'deb [signed-by=/etc/apt/keyrings/cloud-lab-firefox.asc] https://packages.mozilla.org/apt mozilla main' > /etc/apt/sources.list.d/cloud-lab-firefox.list
-      printf '%s\n' 'Package: firefox' 'Pin: origin packages.mozilla.org' 'Pin-Priority: 1001' > /etc/apt/preferences.d/cloud-lab-firefox
-      echo 'code code/add-microsoft-repo boolean false' | debconf-set-selections
-      aptget -o APT::Update::Error-Mode=any update
-      aptget install -y --no-install-recommends code firefox fonts-dejavu-core
-      runuser -u labdesk -- env HOME=/home/labdesk code --install-extension anthropic.claude-code
-      runuser -u labdesk -- env HOME=/home/labdesk code --list-extensions | grep -Fxi 'anthropic.claude-code'
-      echo 'Desktop ready. Set a labdesk password over SSH before connecting.'
-
-runcmd:
-  - [bash, /usr/local/sbin/lab-desktop]
-</script><details><summary>Посмотреть весь сценарий</summary><pre><code>#cloud-config
-write_files:
-  - path: /usr/local/sbin/lab-desktop
-    owner: root:root
-    permissions: '0700'
-    content: |
-      #!/usr/bin/env bash
-      set -Eeuo pipefail
-      export DEBIAN_FRONTEND=noninteractive
-      [[ $(id -u) == 0 ]] || { echo 'Run as root' &gt;&amp;2; exit 1; }
-      . /etc/os-release
-      [[ $ID == ubuntu &amp;&amp; $VERSION_ID == 24.04 &amp;&amp; $(dpkg --print-architecture) == amd64 ]] ||
-        { echo 'Requires fresh Ubuntu 24.04 amd64' &gt;&amp;2; exit 1; }
-      exec 9&gt;/run/cloud-lab.lock
-      flock -w 1200 9
-      export NEEDRESTART_MODE=a
-      aptget() { apt-get -o Acquire::Retries=4 -o DPkg::Lock::Timeout=300 "$@"; }
-      aptget -o APT::Update::Error-Mode=any update
-      if id labdesk &gt;/dev/null 2&gt;&amp;1 &amp;&amp; [[ ! -f /var/lib/labdesk-owned ]]; then
-        echo 'Existing labdesk user. Refusing to change it.' &gt;&amp;2
-        exit 1
-      fi
-      if [[ -f /etc/xrdp/xrdp.ini &amp;&amp; ! -f /var/lib/labdesk-owned ]]; then
-        echo 'Existing xrdp configuration. Use a fresh machine.' &gt;&amp;2
-        exit 1
-      fi
-      if ! id labdesk &gt;/dev/null 2&gt;&amp;1; then
-        useradd -m -s /bin/bash labdesk
-        touch /var/lib/labdesk-owned
-      fi
-      # Prevent a remote desktop login with this account through SSH.
-      printf '%s\n' 'DenyUsers labdesk' &gt; /etc/ssh/sshd_config.d/60-labdesk.conf
-      install -d -m 0755 /run/sshd
-      sshd -t
-      if systemctl is-active --quiet ssh.service; then systemctl reload ssh.service; fi
-      systemctl mask --now xrdp.service
-      aptget install -y --no-install-recommends xfce4 xfce4-terminal dbus-x11 xrdp xorgxrdp xserver-xorg-core xauth xfonts-base ssl-cert ca-certificates curl gnupg
-      usermod -aG ssl-cert xrdp
-      sed -i '/^\[Globals\]/,/^\[/s|^port=.*|port=tcp://127.0.0.1:3389|' /etc/xrdp/xrdp.ini
-      grep -Fxq 'port=tcp://127.0.0.1:3389' /etc/xrdp/xrdp.ini
-      printf '%s\n' '#!/bin/sh' 'exec dbus-run-session -- startxfce4' &gt; /home/labdesk/.xsession
-      chown labdesk:labdesk /home/labdesk/.xsession
-      chmod 700 /home/labdesk/.xsession
-      systemctl unmask xrdp.service
-      systemctl enable xrdp.service
-      systemctl restart xrdp.service
-      sleep 2
-      if [[ $(ss -lntH 'sport = :3389' | awk '{print $4}') != 127.0.0.1:3389 ]]; then
-        systemctl disable --now xrdp.service
-        echo 'Unexpected xrdp listener' &gt;&amp;2
-        exit 1
-      fi
-
-      tmp=$(mktemp -d)
-      trap 'rm -f "$tmp/ms.asc" "$tmp/moz.asc"; rmdir "$tmp"' EXIT
-      curl -fsSL --retry 4 --max-time 60 https://packages.microsoft.com/keys/microsoft.asc -o "$tmp/ms.asc"
-      fingerprint=$(gpg --batch --show-keys --with-colons "$tmp/ms.asc" | awk -F: '$1=="fpr" &amp;&amp; !seen++{print $10}')
-      [[ $fingerprint == BC528686B50D79E339D3721CEB3E94ADBE1229CF ]] || { echo 'Microsoft key mismatch' &gt;&amp;2; exit 1; }
-      install -m 644 "$tmp/ms.asc" /etc/apt/keyrings/cloud-lab-code.asc
-      echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/cloud-lab-code.asc] https://packages.microsoft.com/repos/code stable main' &gt; /etc/apt/sources.list.d/cloud-lab-code.list
-      curl -fsSL --retry 4 --max-time 60 https://packages.mozilla.org/apt/repo-signing-key.gpg -o "$tmp/moz.asc"
-      mozk=$(gpg --batch --show-keys --with-colons "$tmp/moz.asc" | awk -F: '$1=="fpr" &amp;&amp; !seen++{print $10}')
-      [[ $mozk == 35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3 ]] || { echo 'Mozilla key mismatch' &gt;&amp;2; exit 1; }
-      install -m 644 "$tmp/moz.asc" /etc/apt/keyrings/cloud-lab-firefox.asc
-      echo 'deb [signed-by=/etc/apt/keyrings/cloud-lab-firefox.asc] https://packages.mozilla.org/apt mozilla main' &gt; /etc/apt/sources.list.d/cloud-lab-firefox.list
-      printf '%s\n' 'Package: firefox' 'Pin: origin packages.mozilla.org' 'Pin-Priority: 1001' &gt; /etc/apt/preferences.d/cloud-lab-firefox
-      echo 'code code/add-microsoft-repo boolean false' | debconf-set-selections
-      aptget -o APT::Update::Error-Mode=any update
-      aptget install -y --no-install-recommends code firefox fonts-dejavu-core
-      runuser -u labdesk -- env HOME=/home/labdesk code --install-extension anthropic.claude-code
-      runuser -u labdesk -- env HOME=/home/labdesk code --list-extensions | grep -Fxi 'anthropic.claude-code'
-      echo 'Desktop ready. Set a labdesk password over SSH before connecting.'
-
-runcmd:
-  - [bash, /usr/local/sbin/lab-desktop]
-</code></pre></details>
-<p>Я размещаю личные сайты в Timeweb. Для пробы я бы начал с отдельной небольшой машины. Мой комплект обошёлся примерно в $150 с учётом $20 за подписку Claude. На том сервере у меня работало ещё несколько проектов, поэтому эти расходы не стоит брать за минимальный бюджет.</p>
-<p><a rel="sponsored nofollow" href="https://timeweb.cloud/?i=36276&utm_source=pages&utm_medium=referral&utm_campaign=cloudlabdesktop">Открыть Timeweb Cloud</a> · Ссылка партнёрская. При регистрации и оплате я могу получить комиссию.</p>
-<ol>
-<li>Создайте на компьютере отдельный SSH-ключ. Если папки <code>~/.ssh</code> ещё нет, сначала выполните <code>mkdir -p ~/.ssh</code>. Не перезаписывайте существующий файл. Сохраните парольную фразу.</li>
-</ol>
-<pre><code class="language-bash">ssh-keygen -t ed25519 -f ~/.ssh/lab_vps
-cat ~/.ssh/lab_vps.pub
-</code></pre>
-<ol start="2">
-<li>В Timeweb Cloud откройте «Облачные серверы» → «Создать». Для первой проверки я бы взял чистую Ubuntu 24.04 LTS x86-64, 2 vCPU, 4 ГБ RAM и 30 ГБ SSD. Для нескольких вкладок и сборок может понадобиться больше памяти. Публичный IPv4 и исходящий HTTPS нужны для этого сценария. Разрешите входящий TCP 22 только с вашего адреса. Оставьте 3389 закрытым.</li>
-<li>Проверьте <a href="https://timeweb.cloud/docs/zony-dostupnosti/servisy-i-zony-dostupnosti">список локаций Timeweb</a>. Сингапур в открытом списке на дату подготовки я не нашёл. Если нужен именно этот дата-центр из-за задержки до ваших сервисов, у DigitalOcean есть <a href="https://docs.digitalocean.com/platform/regional-availability/">SGP1</a>. На другом облаке проверьте поддержку user-data, имя SSH-пользователя и тариф.</li>
-<li>Добавьте публичный ключ из файла <code>.pub</code>, откройте <a href="https://timeweb.cloud/docs/cloud-servers/manage-servers/cloud-init">cloud-init</a>, вставьте весь YAML со строки <code>#cloud-config</code>. Не добавляйте пароли. Уточните стоимость, затем создайте сервер. Этот файл рассчитан на отдельный новый VPS. Не переустанавливайте им действующую машину.</li>
-<li>В командах ниже замените <code>192.0.2.10</code> своим IPv4. При первом подключении сверьте SSH-отпечаток с тем, который показывает консоль VPS по команде <code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code>.</li>
-</ol>
-<h2>03. Задать пароль рабочего стола</h2>
-<p>Выполните на компьютере. Вход по SSH идёт как администратор из панели. Пользователю <code>labdesk</code> доступ по SSH закрыт. Если образ выдаёт пользователя ubuntu, замените root на ubuntu и используйте sudo для административных команд.</p>
-<pre><code class="language-bash">ssh -i ~/.ssh/lab_vps root@192.0.2.10
-cloud-init status --wait
-ss -lnt &#39;sport = :3389&#39;
-</code></pre>
-<p>Ожидаются <code>status: done</code> и ровно один слушатель <code>127.0.0.1:3389</code>. При отличиях сначала проверьте журнал. Затем в том же сеансе задайте отдельный длинный пароль и выйдите.</p>
-<pre><code class="language-bash">passwd labdesk
-exit
-</code></pre>
-<h2>04. Подключиться к XFCE</h2>
-<p>На компьютере выполните команду и оставьте терминал открытым. Доступ к локальному порту разрешён только с этого компьютера.</p>
-<pre><code class="language-bash">ssh -i ~/.ssh/lab_vps -N -o ExitOnForwardFailure=yes -L 127.0.0.1:13389:127.0.0.1:3389 root@192.0.2.10
-</code></pre>
-<p>В Windows откройте «Подключение к удалённому рабочему столу», на Mac — Windows App, на Linux — Remmina. Укажите адрес <code>127.0.0.1:13389</code>. Для проверки сертификата на сервере выполните <code>openssl x509 -in /etc/xrdp/cert.pem -noout -fingerprint -sha256</code>. Не принимайте неожиданную смену сертификата. В XRDP выберите Xorg и войдите как <code>labdesk</code>. Закрыв SSH-туннель, вы прервёте подключение.</p>
-<p><a id="login"></a></p>
-<h2>05. Войти в Claude через браузер</h2>
-<p>В удалённом рабочем столе откройте Firefox и перейдите на <a href="https://claude.ai/">claude.ai</a>. Проверьте адрес в браузере и войдите в свой аккаунт. Создайте новый чат и задайте простой вопрос без личных данных. Если ответ появился, доступ через браузер работает. Для работы в чате этого достаточно.</p>
-<p>Если появилась ошибка региона, входа или платежа, <a href="https://lionskiy.github.io/cloud-init-lab/#help">проверьте её причину</a> перед покупкой другого сервера. Для остальных сервисов проверяйте их собственные условия доступа.</p>
-<h2>06. Подключить Claude Code для разработки</h2>
-<ol>
-<li>Запустите Visual Studio Code из меню или командой <code>code</code> в терминале XFCE под labdesk. Откройте Extensions, найдите <code>anthropic.claude-code</code> и проверьте издателя Anthropic. <a href="https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code">Официальное расширение</a> содержит собственную копию Claude Code.</li>
-<li>Откройте пустую папку проекта. В панели Claude Code выберите вход с вашим планом, завершите вход в браузере этой же сессии. Не вставляйте секреты в чат. Оплата Claude Console и подписка Claude — разные способы биллинга.</li>
-<li>Создайте файл <code>hello.py</code> с текстом <code>print(2 + 3)</code>. Попросите объяснить результат без изменения файлов. Затем запустите <code>python3 hello.py</code> в терминале и сравните. Оставьте подтверждение изменений и команд включённым.</li>
-</ol>
-<h2>Диагностика</h2>
-<ul>
-<li><strong>Нет подключения.</strong> Проверьте SSH-туннель и <code>systemctl status xrdp xrdp-sesman</code>. Не открывайте внешний 3389.</li>
-<li><strong>Чёрный экран.</strong> Проверьте Xorg, пароль labdesk и <code>journalctl -u xrdp -u xrdp-sesman</code>. Посмотрите <code>~/.xsession-errors</code> этого пользователя.</li>
-<li><strong>Сбой при установке.</strong> На сервере выполните <code>cloud-init status --long</code> и прочитайте <code>/var/log/cloud-init-output.log</code>. Проверьте DNS, свободное место и доступ к репозиториям. После устранения причины повторите <code>sudo bash /usr/local/sbin/lab-desktop</code> в окно обслуживания. Сеанс XRDP при этом прервётся.</li>
-<li><strong>Ошибка авторизации.</strong> Проверьте статус подписки, регион, номер и <a href="https://support.claude.com/">официальную справку</a>. Переустановка машины не исправляет ограничение аккаунта.</li>
-</ul>
-<p>Использованы <a href="https://code.visualstudio.com/docs/setup/linux">репозиторий VS Code</a>, <a href="https://support.mozilla.org/en-US/kb/manually-install-firefox-linux">пакет Firefox</a> и <a href="https://code.claude.com/docs/en/vs-code">документация Anthropic</a>.</p>
-</article></main>
-<footer><span>Версия 0.1 · 18 декабря 2026</span><a href="https://github.com/lionskiy/cloud-init-lab">Исходники на GitHub ↗</a></footer></body></html>
+<ol><li>Сначала откройте «Терминал» или PowerShell. Если ещё нет ключа SSH, выполните <code>ssh-keygen -t ed25519</code>. Сохраните ключ под свободным именем, задайте парольную фразу. Не перезаписывайте старый ключ.</li>
+<li>В <a href="https://docs.digitalocean.com/products/droplets/how-to/create/">DigitalOcean</a> откройте Create → Droplets. Выберите Singapore (SGP1), Ubuntu 24.04 LTS и, например, 2 ядра и 4 ГБ памяти. Сверьте цену за месяц.</li>
+<li>В SSH Key добавьте содержимое публичного файла с расширением .pub. Ограничьте входящий TCP 22 своим IP в сетевом экране. Создайте машину и скопируйте её IPv4.</li></ol>
+<p>Если конкретный регион не важен, посмотрите <a rel="sponsored nofollow" href="https://timeweb.cloud/?i=36276&amp;utm_source=guide&amp;utm_medium=referral&amp;utm_campaign=claude_desktop">тарифы Timeweb Cloud</a>. Перед оплатой проверьте доступные локации. Ссылка партнёрская.</p>
+<h2 id="login">4. Откройте проект на сервере</h2>
+<p>Графический рабочий стол для этого способа не нужен. Редактор открывается на вашем компьютере, папка проекта остаётся на сервере.</p>
+<ol><li>В VS Code на компьютере откройте Extensions и найдите <a href="https://code.visualstudio.com/docs/remote/ssh">Remote – SSH от Microsoft</a>. Нажмите Install.</li>
+<li>Нажмите F1 и выберите <b>Remote-SSH: Connect to Host…</b>. Введите имя пользователя из панели и адрес сервера, например <code>ubuntu@192.0.2.10</code>. Сверьте отпечаток ключа с отпечатком в консоли облака. Для работы с проектами используйте отдельного пользователя без прав администратора.</li>
+<li>В новом окне с пометкой SSH откройте File → Open Folder и выберите папку на сервере. Для проверки создайте пустую папку в домашнем каталоге.</li></ol>
+<h2 id="code">5. Запустите Claude Code в VS Code</h2>
+<ol><li>Откройте Extensions в окне SSH. Найдите <code>anthropic.claude-code</code>, проверьте издателя Anthropic и добавьте расширение в удалённое окружение, если редактор предлагает такой вариант.</li>
+<li>Откройте панель Claude Code. Выберите вход с подпиской Claude, подтвердите его в браузере под тем же аккаунтом и вернитесь в редактор.</li>
+<li>Сохраните файл <code>hello.py</code> с текстом <code>print(2+3)</code>. Попросите Claude объяснить результат без изменения файла. Если ответ появился в редакторе, подключение работает.</li></ol>
+<p><a href="https://code.claude.com/docs/en/vs-code">Справка Claude Code</a> · <a href="payment.html">Номер и оплата</a></p></article></main><footer><p>Некоторые ссылки на сайте партнёрские. Если вы оформите услугу по такой ссылке, сервис может выплатить мне комиссию. Пользоваться инструкциями можно и без перехода по этим ссылкам.</p><span>lionskiy · Пошаговые инструкции</span><a href="claude.html">Claude Code</a><a href="xray.html">Свой доступ</a></footer></body></html>

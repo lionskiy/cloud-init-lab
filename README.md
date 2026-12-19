@@ -1,22 +1,13 @@
-# Claude на сервере и свой доступ к зарубежным сервисам
+# Свой доступ
 
-- [Claude и Claude Code](https://lionskiy.github.io/cloud-init-lab/desktop.html) — мой опыт с удалённым браузером и инструкция для нового VPS.
-- [Xray и Happ](https://lionskiy.github.io/cloud-init-lab/xray.html) — как устроен доступ с телефона через личную подписку. Автоматическая выдача пока в разработке.
+- [Claude Code в VS Code](https://lionskiy.github.io/cloud-init-lab/claude.html) — карта, номер, сервер в Сингапуре и работа через Remote SSH.
+- [Свой доступ к зарубежным ресурсам](https://lionskiy.github.io/cloud-init-lab/xray.html) — расчёт аренды, профиль Xray и подключение телефона через Happ.
+- [Оплата и SMS](https://lionskiy.github.io/cloud-init-lab/payment.html) — расходы и требования к номеру.
 
-**[Claude не открывается?](https://lionskiy.github.io/cloud-init-lab/#help)** · [Проверить регион, номер и оплату](https://lionskiy.github.io/cloud-init-lab/payment.html) · [Настроить свой сервер](https://lionskiy.github.io/cloud-init-lab/desktop.html)
+Инструкции бесплатны. За услуги вы платите напрямую сервисам. Некоторые ссылки партнёрские, за них автор может получить комиссию.
 
 Сервер не гарантирует защиту от блокировок. Для работы с Claude необходимо находиться в [поддерживаемом регионе](https://www.anthropic.com/legal/supported-regions).
 
-[Инструкция](DESKTOP.md) и [файл установки](docs/desktop.yaml) для отдельного сервера с Ubuntu 24.04 LTS x86-64. [Аккаунт и расходы](PAYMENT.md).
+## Сборка
 
-**Статус.** Установка приложений проверена в контейнере. Первое подключение на реальном VPS ещё предстоит проверить. [Что проверялось](TESTING.md). В инструкциях по рабочему столу и оплате есть партнёрские ссылки.
-
-## Если нужен только доступ к личному сервису
-
-[Отдельная инструкция по WireGuard](WIREGUARD.md) соединяет одно устройство с другим, чистым сервером. Остальной интернет-трафик идёт как обычно. Ключ для Happ этот файл не выдаёт. Бот для Happ ещё на этапе испытаний.
-
-## Для разработчиков
-
-После изменения файлов в `src/` пересоберите YAML командой `python3 build.py`. Для сборки сайта нужны Node.js 22.13+ и пакет marked 17.0.5. Выполните `npm install --no-save --ignore-scripts marked@17.0.5`, затем `node site.cjs`. Готовый сайт находится в `docs/`. Код страницы работает без сторонних счётчиков. Если нашли ошибку, приложите обезличенный текст ошибки и версию образа.
-
-Для проверки главной страницы, ссылок и копирования файлов нужен Chrome и пакет Playwright. Установите зависимости вместе командой `npm install --no-save --ignore-scripts marked@17.0.5 playwright`, затем выполните `node tests/pages.cjs`.
+Выполните `python3 publish.py` из корня проекта. Публичные страницы находятся в docs. Для проверки нужен Chrome и Playwright. Выполните `npm install --no-save --ignore-scripts playwright`, затем `node tests/pages.cjs`. Основная версия опубликована на GitHub Pages. [Зеркало GitLab](https://gitlab.com/voviuslionskiy/cloud-init-lab) · [Hugging Face](https://huggingface.co/spaces/Voviuslionskiy/cloud-init-lab).
